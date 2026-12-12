@@ -1,0 +1,92 @@
+# Tiros 内测部署（香港 AI4Makeup 共用服务器，2 核 / 3.6 GB / 无 swap）。
+# 独立 compose 项目 `tiros`：自己的数据库、Redis、媒体卷，和 AI4Makeup、旧 tiro-cloud、
+# 旧栖点 qidian 的数据互不相通。前端在本机构建进 backend/app/frontend，随镜像发布。
+# 私密配置在上一层 ../../tiros.env（0600），不进仓库。共用 Caddy 经外部网络 qidian_edge 访问 api。
+name: tiros
+# 容器日志按大小轮转，每个容器最多 5 × 10 MB。
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "5"}
+services:
+  db:
+    image: pgvector/pgvector:pg18-trixie   # 自带 pg_trgm（搜索用）
+    logging: *logging
+    env_file: ../../tiros.env
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: tiros
+    volumes: ["db:/var/lib/postgresql"]
+    mem_limit: ${DB_MEM:-512m}
+    cpus: ${DB_CPUS:-0.4}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tiros"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7.4-alpine
+    logging: *logging
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    volumes: ["redis:/data"]
+    mem_limit: 160m
+    cpus: ${REDIS_CPUS:-0.15}
+    restart: unless-stopped
+  prestart:
+    image: tiros:${IMAGE_TAG:?}
+    logging: *logging
+    command: ["bash", "scripts/prestart.sh"]
+    env_file: ../../tiros.env
+    depends_on:
+      db: {condition: service_healthy}
+    mem_limit: 384m
+    restart: "no"
+  api:
+    image: tiros:${IMAGE_TAG:?}
+    logging: *logging
+    env_file: ../../tiros.env
+    environment:
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      PASSWORD_HASH_CONCURRENCY: ${PASSWORD_HASH_CONCURRENCY:-4}
+      MEDIA_IMAGE_CONCURRENCY: ${MEDIA_IMAGE_CONCURRENCY:-2}
+    volumes: ["media:/media"]
+    mem_limit: ${API_MEM:-900m}
+    cpus: ${API_CPUS:-1.1}
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+      prestart: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/utils/health-check/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      default:
+      edge:
+        aliases: [tiros-api]
+  worker:
+    image: tiros:${IMAGE_TAG:?}
+    logging: *logging
+    command: ["arq", "app.worker.WorkerSettings"]
+    env_file: ../../tiros.env
+    environment:
+      WORKER_MAX_JOBS: ${WORKER_MAX_JOBS:-4}
+    volumes: ["media:/media"]
+    mem_limit: ${WORKER_MEM:-640m}
+    cpus: ${WORKER_CPUS:-0.6}
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+      prestart: {condition: service_completed_successfully}
+volumes:
+  db:
+  redis:
+  media:
+networks:
+  edge:
+    external: true
+    name: qidian_edge

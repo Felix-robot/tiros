@@ -1,0 +1,6 @@
+tiro.tryalook.cn {
+    encode zstd gzip
+    reverse_proxy tiro-cloud-api:8000 {
+        flush_interval -1
+    }
+}

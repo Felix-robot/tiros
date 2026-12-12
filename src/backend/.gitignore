@@ -1,0 +1,11 @@
+__pycache__
+app.egg-info
+*.pyc
+.mypy_cache
+.coverage
+*.db
+htmlcov
+mlruns/
+ranking-models/
+.cache
+.venv

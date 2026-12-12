@@ -1,0 +1,10 @@
+tiro.tryalook.cn {
+    @frontend path / /login /signup /recover-password /reset-password /pa/* /join/* /welcome /settings /admin /items /analytics
+    request_header @frontend Accept text/html
+    header @frontend Cache-Control "no-store"
+    # hold requests while the api container restarts during a release (no error page for users)
+    reverse_proxy tiros-api:8000 {
+        lb_try_duration 40s
+        lb_try_interval 500ms
+    }
+}

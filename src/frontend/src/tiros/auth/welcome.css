@@ -1,0 +1,386 @@
+/* The welcome screen (auth/Welcome.tsx). Builds on .login (full-height column that scrolls on short screens). */
+.welcome {
+  --wl-cobalt: #3557f5;
+  --wl-coral: #ee5a38;
+  --wl-mint: #10a174;
+  --wl-lilac: #7458ee;
+  --wl-rose: #db4b92;
+  --wl-amber: #c98a06;
+}
+.phone.dark .welcome {
+  --wl-cobalt: #8197ff;
+  --wl-coral: #ff9073;
+  --wl-mint: #52d8ae;
+  --wl-lilac: #b6a6ff;
+  --wl-rose: #f79cc6;
+  --wl-amber: #f3c262;
+}
+.wl-top {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding-top: calc(var(--ti) + 10px);
+}
+.wl-wm {
+  width: 92px;
+  height: auto;
+}
+
+/* ---------- the drifting wall of example cards ---------- */
+.wl-wall {
+  position: relative;
+  /* three rows, no more: the hero below gets the free space and sits centred */
+  flex: none;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: 16px 0 30px;
+}
+/* edges fade into the page (two static gradients; cheaper than a mask over moving content) */
+.wl-wall::before,
+.wl-wall::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  z-index: 1;
+  pointer-events: none;
+}
+.wl-wall::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg), transparent);
+}
+.wl-wall::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--bg), transparent);
+}
+.wl-row {
+  flex: none;
+  height: 64px;
+}
+.wl-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: wl-drift var(--wl-dur, 48s) linear infinite;
+  animation-delay: var(--wl-at, 0s);
+  will-change: transform;
+}
+.wl-row.r0 .wl-track {
+  --wl-dur: 52s;
+  --wl-at: -8s;
+}
+.wl-row.r1 .wl-track {
+  --wl-dur: 60s;
+  --wl-at: -31s;
+  animation-direction: reverse;
+}
+.wl-row.r2 .wl-track {
+  --wl-dur: 56s;
+  --wl-at: -19s;
+}
+.wl-row.r3 .wl-track {
+  --wl-dur: 64s;
+  --wl-at: -42s;
+  animation-direction: reverse;
+}
+@keyframes wl-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.wl-card {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  margin-right: 12px;
+  padding: 0 18px 0 10px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 6px 16px -10px rgb(20 20 18 / 0.22);
+}
+.phone.dark .wl-card {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.wl-av {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.wl-cardt {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+.wl-who {
+  font-size: var(--t-cap);
+  line-height: var(--t-cap-lh);
+  color: var(--sub);
+}
+.wl-doing {
+  margin-top: 2px;
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  color: var(--ink-2);
+}
+.wl-doing b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------- mascot, headline, one line of explanation ---------- */
+.wl-hero {
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--s6) var(--s2);
+  text-align: center;
+}
+.wl-hero::before {
+  /* a soft brand-blue light behind the mascot and headline */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -40px;
+  width: 440px;
+  height: 300px;
+  margin-left: -220px;
+  background: radial-gradient(
+    closest-side,
+    rgb(68 98 255 / 0.12),
+    rgb(68 98 255 / 0.04) 60%,
+    transparent
+  );
+  pointer-events: none;
+}
+.phone.dark .wl-hero::before {
+  background: radial-gradient(
+    closest-side,
+    rgb(68 98 255 / 0.24),
+    rgb(68 98 255 / 0.07) 60%,
+    transparent
+  );
+}
+.wl-bot {
+  display: flex;
+  margin-top: -8px;
+}
+.wl-bot .abot canvas {
+  pointer-events: none;
+}
+.wl-h {
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: var(--t-xl);
+  line-height: var(--t-xl-lh);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.wl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wl-rot {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--t-xl-lh);
+  margin-top: 2px;
+}
+.wl-ph {
+  position: absolute;
+  left: -20px;
+  right: -20px;
+  top: 0;
+  white-space: nowrap;
+  color: var(--c);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--c) 45%, transparent);
+  opacity: 0;
+  transform: translate3d(0, 60%, 0);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.6s var(--ease-out);
+}
+.wl-ph.on {
+  opacity: 1;
+  transform: none;
+}
+.wl-ph.was {
+  opacity: 0;
+  transform: translate3d(0, -60%, 0);
+}
+.wl-ph.cobalt {
+  --c: var(--wl-cobalt);
+}
+.wl-ph.coral {
+  --c: var(--wl-coral);
+}
+.wl-ph.mint {
+  --c: var(--wl-mint);
+}
+.wl-ph.lilac {
+  --c: var(--wl-lilac);
+}
+.wl-ph.rose {
+  --c: var(--wl-rose);
+}
+.wl-ph.amber {
+  --c: var(--wl-amber);
+}
+.wl-brand {
+  margin: var(--s3) 0 0;
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  color: var(--sub);
+}
+.wl-brand b {
+  font-weight: 700;
+  color: var(--ink);
+}
+.wl-desc {
+  margin: var(--s3) 0 0;
+  max-width: 330px;
+  font-size: var(--t-sub);
+  line-height: 24px;
+  color: var(--ink-2);
+}
+/* each clause wraps as a whole */
+.wl-desc span {
+  display: inline-block;
+}
+
+/* ---------- the one action ---------- */
+.wl-act {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s6) var(--s6) calc(var(--bi) + 4px);
+}
+a.wl-go {
+  height: 54px;
+  border-radius: var(--r-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--btn);
+  color: var(--on-btn);
+  font-size: var(--t-body);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -12px rgb(20 20 18 / 0.5);
+}
+.phone.dark a.wl-go {
+  box-shadow: none;
+}
+a.wl-in {
+  align-self: center;
+  min-height: 44px;
+  margin-top: var(--s1);
+  padding: 0 var(--s4);
+  display: flex;
+  align-items: center;
+  font-size: var(--t-body);
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+.wl-legal {
+  margin: 2px 0 0;
+  font-size: var(--t-cap);
+  line-height: var(--t-cap-lh);
+  color: var(--muted);
+  text-align: center;
+}
+.wl-legal .lg-link {
+  color: var(--sub);
+}
+
+/* shorter screens drop a row of cards at a time; the smallest (WeChat on an SE) also drop the wordmark */
+@media (max-width: 760px) and (max-height: 820px) {
+  .wl-row.r3 {
+    display: none;
+  }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+  .wl-row.r2 {
+    display: none;
+  }
+  .wl-act {
+    padding-top: var(--s4);
+  }
+}
+@media (max-width: 760px) and (max-height: 620px) {
+  .wl-top {
+    display: none;
+  }
+  .wl-wall {
+    padding-top: calc(var(--ti) + 4px);
+    gap: 10px;
+    padding-bottom: 26px;
+  }
+  .wl-row {
+    height: 56px;
+  }
+  .wl-h {
+    font-size: 28px;
+    line-height: 36px;
+  }
+  .wl-rot {
+    height: 36px;
+  }
+  .wl-desc {
+    margin-top: var(--s2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-track {
+    animation: none;
+    transform: translate3d(var(--wl-x, -40px), 0, 0);
+    will-change: auto;
+  }
+  .wl-row.r1 .wl-track {
+    --wl-x: -150px;
+  }
+  .wl-row.r2 .wl-track {
+    --wl-x: -90px;
+  }
+  .wl-row.r3 .wl-track {
+    --wl-x: -200px;
+  }
+  .wl-ph,
+  .wl-ph.was {
+    transform: none;
+    transition: opacity 1.2s linear;
+  }
+}
+

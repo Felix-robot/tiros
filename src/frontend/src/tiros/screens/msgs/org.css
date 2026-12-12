@@ -1,0 +1,302 @@
+/* 社团版 / 赛事版群工具（org.tsx）。 */
+
+/* 聊天顶部的公告条：贴在顶栏下面，随聊天滚动时不动 */
+.ann-bar {
+  position: sticky;
+  /* Chrome 把滚动容器的 padding-top（顶栏高度）算进去了，所以是 0 */
+  top: 0;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  margin: 0 0 var(--s3);
+  padding: 9px 10px 9px 12px;
+  border-radius: var(--r-md);
+  color: var(--ink);
+  font-size: var(--t-sub);
+  line-height: 1.45;
+}
+.ann-tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--acc-soft);
+  color: var(--acc-text);
+  font-size: var(--t-cap);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.ann-tx {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+.ann-bar.open .ann-tx {
+  display: block;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.ann-acts {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ann-more {
+  color: var(--acc-text);
+  font-size: var(--t-cap);
+  white-space: nowrap;
+  padding: 2px 2px;
+}
+.ann-x {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--sub);
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* 群里的公告 / 主办方通知卡片 */
+.notice-card {
+  align-self: center;
+  width: min(100%, 340px);
+  margin: var(--s2) auto var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-soft);
+  color: var(--ink);
+}
+.notice-card .nc-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: 6px;
+}
+.notice-card .nc-h b {
+  color: var(--acc-text);
+  font-size: var(--t-sub);
+}
+.notice-card.bc .nc-h b {
+  color: var(--danger);
+}
+.notice-card .nc-h small {
+  color: var(--sub);
+  font-size: var(--t-cap);
+  white-space: nowrap;
+}
+.notice-card h4 {
+  margin: 0 0 4px;
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+.notice-card p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--t-sub);
+  line-height: 1.55;
+}
+
+/* 表单页 */
+.org-form .btn.block {
+  width: 100%;
+  margin-top: var(--s3);
+}
+.org-form .glist {
+  margin-bottom: var(--s3);
+}
+.org-up {
+  line-height: 1.6;
+}
+.org-up .lnk {
+  margin-left: 4px;
+  color: var(--acc-text);
+  font-size: inherit;
+}
+
+/* 组队 */
+.team-new {
+  width: 100%;
+  margin: var(--s3) 0;
+}
+.team-filter {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 0 var(--s3);
+}
+.team-filter button {
+  flex: none;
+  white-space: nowrap;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: var(--t-sub);
+}
+.team-filter button.on {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+.team-card {
+  margin: 0 0 var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-soft);
+  color: var(--ink);
+}
+.team-card.full {
+  opacity: 0.72;
+}
+.tc-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: 6px;
+}
+.tc-h b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tc-st {
+  flex: none;
+  font-size: var(--t-cap);
+  color: var(--acc-text);
+  white-space: nowrap;
+}
+.tc-st.full {
+  color: var(--sub);
+}
+.team-card p {
+  margin: 2px 0;
+  font-size: var(--t-sub);
+  line-height: 1.5;
+  word-break: break-word;
+}
+.team-card p em {
+  font-style: normal;
+  color: var(--sub);
+  margin-right: 8px;
+}
+.team-card .tc-note {
+  color: var(--ink-2);
+}
+.tc-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 2px;
+}
+.tc-roles span {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--acc-soft);
+  color: var(--acc-text);
+  font-size: var(--t-cap);
+}
+.tc-apps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s2);
+}
+.tc-apps small {
+  width: 100%;
+  color: var(--sub);
+  font-size: var(--t-cap);
+}
+.tc-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 2px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  font-size: var(--t-cap);
+  color: var(--ink);
+}
+.tc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: var(--s2);
+}
+.tc-step .circle.sm {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  flex: none;
+}
+.tc-n {
+  min-width: 32px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* 组队统计 */
+.ts-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s2);
+  margin: var(--s3) 0 var(--s2);
+}
+.ts-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--s3) 0;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.ts-tile b {
+  font-size: 22px;
+  font-weight: 700;
+}
+.ts-tile small {
+  color: var(--sub);
+  font-size: var(--t-cap);
+  white-space: nowrap;
+}
+.ts-st {
+  flex: none;
+  font-size: var(--t-cap);
+  color: var(--sub);
+  white-space: nowrap;
+}
+.ts-st.s-已组队 {
+  color: var(--ok);
+}
+.ts-st.s-找队中 {
+  color: var(--acc-text);
+}
+
+/* @ 选人列表里「所有人」的头像 */
+.at-all-av {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--acc);
+  color: var(--on-acc);
+  font-size: 13px;
+  font-weight: 600;
+}

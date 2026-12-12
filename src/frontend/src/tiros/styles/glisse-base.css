@@ -1,0 +1,326 @@
+/* Glisse base styles (tokens, .lg-glass material) — https://github.com/0kzh/glisse — MIT License, Copyright (c) 2026 Kelvin Zhang */
+:where(:root, [data-theme="light"]) {
+  --lg-foreground: rgb(0 0 0 / 0.88);
+  --lg-muted: rgb(60 60 67 / 0.6);
+  --lg-glass: rgb(255 255 255 / 0.6);
+  --lg-sidebar-glass: rgb(227 226 225 / 0.6);
+  --lg-glass-active: rgb(236 236 240 / 0.85);
+  --lg-glass-clear: rgb(255 255 255 / 0.14);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.28);
+  --lg-edge: rgb(0 0 0 / 0.08);
+  --lg-drop: rgb(0 0 0 / 0.06);
+  --lg-selection: rgb(0 0 0 / 0.1);
+  --lg-tab-selection: var(--lg-selection);
+  --lg-tab-well: transparent;
+  --lg-tab-vivid: #000 8%;
+  --lg-lens: rgb(0 0 0 / 0.03);
+  --lg-lens-drop: rgb(0 0 0 / 0.11);
+  --lg-segment-track: rgb(118 118 128 / 0.12);
+  --lg-segment-thumb: rgb(255 255 255);
+  --lg-segment-label: rgb(0 0 0);
+  --lg-segment-lens: rgb(0 0 0 / 0.03);
+  --lg-surface: rgb(250 250 252 / 0.86);
+  --lg-surface-edge: rgb(0 0 0 / 0.08);
+  --lg-shadow: rgb(25 25 35 / 0.12);
+  --lg-highlight: rgb(60 60 67 / 0.09);
+  --lg-hover: rgb(0 0 0 / 0.05);
+  --lg-separator: rgb(60 60 67 / 0.15);
+  --lg-destructive: #ff383c;
+  --lg-track: rgb(59 59 66 / 0.3);
+  --lg-rail: rgb(0 0 0 / 0.1);
+  --lg-within: rgb(0 0 0 / 0.06);
+  --lg-within-active: rgb(0 0 0 / 0.11);
+  --lg-dialog-action: rgb(0 0 0 / 0.1);
+  --lg-dialog-action-active: rgb(0 0 0 / 0.17);
+  --lg-on: #34c759;
+  --lg-fill: #0088ff;
+  --lg-ring: rgb(0 0 0 / 0.4);
+  --lg-lens-shine: -1.5;
+  --lg-rim-shine: 0.3;
+  --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* A field is macOS's glass, fitted to it over 32 colours: its own tint,
+   saturation and gain, a rim lit along its top and bottom, a faint hairline
+   outside it and a faint shade under its top lip. Its
+   placeholder and icon take their colour from the glass, as macOS's do:
+   darker than it by half in light, lighter by half in dark. On drawn glass
+   they're mixed into it; on glass that frosts the page they're laid over it. */
+:where(:root, [data-theme="light"]) {
+  --lg-field-glass: rgb(252 252 252 / 0.5);
+  --lg-field-glass-active: rgb(236 236 240 / 0.8);
+  --lg-field-saturate: 1.95;
+  --lg-field-gain: 1;
+  --lg-field-shine: 0.5;
+  --lg-field-outline: rgb(0 0 0 / 0.06);
+  --lg-field-shade: rgb(0 0 0 / 0.07);
+  --lg-field-inner: rgb(0 0 0 / 0.018);
+  --lg-placeholder: rgb(0 0 0 / 0.5);
+  --lg-input-clear: rgb(0 0 0 / 0.5);
+  --lg-vibrant: rgb(128 128 128);
+  --lg-vibrant-blend: difference;
+  --lg-vibrant-icon: 0.75;
+}
+
+@supports (mix-blend-mode: plus-darker) {
+  :where(:root, [data-theme="light"]) {
+    --lg-vibrant-blend: plus-darker;
+  }
+}
+
+:where([data-theme="dark"]) {
+  --lg-foreground: rgb(255 255 255);
+  --lg-field-glass: rgb(110 110 110 / 0.35);
+  --lg-field-glass-active: rgb(150 150 150 / 0.4);
+  --lg-field-saturate: 1.7;
+  --lg-field-gain: 1.1;
+  --lg-field-shine: 0.27;
+  --lg-field-outline: rgb(0 0 0 / 0.2);
+  --lg-field-shade: rgb(0 0 0 / 0.2);
+  --lg-field-inner: transparent;
+  --lg-placeholder: rgb(255 255 255 / 0.66);
+  --lg-input-clear: rgb(255 255 255 / 0.55);
+  --lg-vibrant: rgb(124 124 124);
+  --lg-vibrant-blend: plus-lighter;
+  --lg-vibrant-icon: 0.65;
+  --lg-muted: rgb(235 235 245 / 0.6);
+  --lg-glass: rgb(40 40 40 / 0.62);
+  --lg-sidebar-glass: rgb(19 19 19 / 0.62);
+  --lg-glass-active: rgb(70 70 70 / 0.62);
+  --lg-glass-clear: rgb(255 255 255 / 0.12);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.24);
+  --lg-edge: rgb(255 255 255 / 0.08);
+  --lg-drop: transparent;
+  --lg-selection: rgb(255 255 255 / 0.145);
+  --lg-tab-selection: transparent;
+  --lg-tab-well: rgb(0 0 0 / 0.25);
+  --lg-tab-vivid: #fff 18%;
+  --lg-lens: rgb(255 255 255 / 0.055);
+  --lg-lens-drop: transparent;
+  --lg-segment-track: transparent;
+  --lg-segment-thumb: rgb(235 235 245 / 0.3);
+  --lg-segment-label: rgb(255 255 255);
+  --lg-segment-lens: transparent;
+  --lg-surface: rgb(28 28 31 / 0.86);
+  --lg-surface-edge: rgb(255 255 255 / 0.13);
+  --lg-shadow: rgb(0 0 0 / 0.38);
+  --lg-highlight: rgb(235 235 245 / 0.13);
+  --lg-hover: rgb(255 255 255 / 0.1);
+  --lg-separator: rgb(235 235 245 / 0.16);
+  --lg-destructive: #ff4245;
+  --lg-track: rgb(235 235 245 / 0.3);
+  --lg-rail: rgb(255 255 255 / 0.1);
+  --lg-within: rgb(255 255 255 / 0.09);
+  --lg-within-active: rgb(255 255 255 / 0.17);
+  --lg-dialog-action: rgb(255 255 255 / 0.15);
+  --lg-dialog-action-active: rgb(255 255 255 / 0.24);
+  --lg-on: #30d158;
+  --lg-fill: #0091ff;
+  --lg-ring: rgb(255 255 255 / 0.5);
+  --lg-lens-shine: 1;
+  --lg-rim-shine: 0.13;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) {
+    --lg-foreground: rgb(255 255 255);
+    --lg-field-glass: rgb(110 110 110 / 0.35);
+    --lg-field-glass-active: rgb(150 150 150 / 0.4);
+    --lg-field-saturate: 1.7;
+    --lg-field-gain: 1.1;
+    --lg-field-shine: 0.27;
+    --lg-field-outline: rgb(0 0 0 / 0.2);
+    --lg-field-shade: rgb(0 0 0 / 0.2);
+    --lg-field-inner: transparent;
+    --lg-placeholder: rgb(255 255 255 / 0.66);
+    --lg-input-clear: rgb(255 255 255 / 0.55);
+    --lg-vibrant: rgb(124 124 124);
+    --lg-vibrant-blend: plus-lighter;
+    --lg-vibrant-icon: 0.65;
+    --lg-muted: rgb(235 235 245 / 0.6);
+    --lg-glass: rgb(40 40 40 / 0.62);
+    --lg-sidebar-glass: rgb(19 19 19 / 0.62);
+    --lg-glass-active: rgb(70 70 70 / 0.62);
+    --lg-glass-clear: rgb(255 255 255 / 0.12);
+    --lg-glass-clear-active: rgb(255 255 255 / 0.24);
+    --lg-edge: rgb(255 255 255 / 0.08);
+    --lg-drop: transparent;
+    --lg-selection: rgb(255 255 255 / 0.145);
+    --lg-tab-selection: transparent;
+    --lg-tab-well: rgb(0 0 0 / 0.25);
+    --lg-tab-vivid: #fff 18%;
+    --lg-lens: rgb(255 255 255 / 0.055);
+    --lg-lens-drop: transparent;
+    --lg-segment-track: transparent;
+    --lg-segment-thumb: rgb(235 235 245 / 0.3);
+    --lg-segment-label: rgb(255 255 255);
+    --lg-segment-lens: transparent;
+    --lg-surface: rgb(28 28 31 / 0.86);
+    --lg-surface-edge: rgb(255 255 255 / 0.13);
+    --lg-shadow: rgb(0 0 0 / 0.38);
+    --lg-highlight: rgb(235 235 245 / 0.13);
+    --lg-hover: rgb(255 255 255 / 0.1);
+    --lg-separator: rgb(235 235 245 / 0.16);
+    --lg-destructive: #ff4245;
+    --lg-track: rgb(235 235 245 / 0.3);
+    --lg-rail: rgb(255 255 255 / 0.1);
+    --lg-within: rgb(255 255 255 / 0.09);
+    --lg-within-active: rgb(255 255 255 / 0.17);
+    --lg-dialog-action: rgb(255 255 255 / 0.15);
+    --lg-dialog-action-active: rgb(255 255 255 / 0.24);
+    --lg-on: #30d158;
+    --lg-fill: #0091ff;
+    --lg-ring: rgb(255 255 255 / 0.5);
+  --lg-lens-shine: 1;
+    --lg-rim-shine: 0.13;
+  }
+}
+
+/* Corners */
+
+/* Corners are round unless --lg-corner-shape says otherwise: squircle, or
+   whatever else CSS's corner-shape takes. That property isn't handed down as
+   a custom one is, so everything of this library's takes its shape from the
+   one that is, and a control's parts are shaped as it is. The glass's rim,
+   its light and its bend follow whatever shape that comes to (see lens.ts).
+   Chrome and Edge shape corners from 139, and Safari from 27.3; elsewhere
+   they stay round. The selector weighs nothing, so a corner-shape set on any
+   one thing wins. */
+:where([class^="lg-"], [class*=" lg-"], .lg-input-trailing kbd, .lg-radio input, .lg-stepper button, .lg-select select, .lg-spinner > span),
+:where([class^="lg-"], [class*=" lg-"])::before,
+:where([class^="lg-"], [class*=" lg-"])::after {
+  corner-shape: var(--lg-corner-shape, round);
+}
+
+/* Glass */
+
+.lg-glass {
+  position: relative;
+  background-color: var(--lg-glass);
+  background-image: var(--lg-rim, none);
+  background-size: 100% 100%;
+  --lg-finish: brightness(var(--lg-gain, 1)) saturate(var(--lg-saturate, 1.5));
+  -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish));
+  backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish));
+  box-shadow:
+    inset 0 0 0 0.5px var(--lg-edge),
+    0 1px 3px var(--lg-drop);
+}
+
+/* Glass that paints its rim (see refraction.ts) draws its edge line there,
+   under the light, which an inset shadow would cover. */
+.lg-glass[data-rim] {
+  box-shadow: 0 1px 3px var(--lg-drop);
+}
+
+/* Glass that draws its own bent rim (see drawn.ts) keeps the drawing under
+   everything else it holds, and its lit rim over the drawing. */
+.lg-glass[data-drawn] {
+  isolation: isolate;
+}
+
+/* Glass that draws its whole face has nothing left to frost or tint. */
+.lg-glass[data-drawn="whole"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.lg-drawn {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.lg-drawn > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lg-drawn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--lg-rim, none) 0 0 / 100% 100%;
+}
+
+.lg-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 240px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgb(255 255 255 / 0.035),
+    rgb(255 255 255 / 0.025) 50%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 220ms ease-in-out;
+}
+
+.lg-glass[data-pressed]::after {
+  opacity: 1;
+  transition-duration: 0s;
+}
+
+/* Apple's two glasses, as SwiftUI names them. Regular frosts what's behind
+   it, so anything reads on it; clear lets it through, bent at the rim but
+   hardly softened or tinted. */
+.lg-glass[data-variant="regular"] {
+  --lg-blur: 16px;
+}
+
+.lg-glass[data-variant="clear"] {
+  --lg-blur: 0.5px;
+  background-color: var(--lg-glass-clear);
+}
+
+/* Tinted, the glass takes the colour and still shows what's behind it. */
+/* As SwiftUI's tinted glass: nearly the colour itself on regular glass, and
+   a little more of what's behind it on clear. */
+.lg-glass[data-tint] {
+  background-color: color-mix(in srgb, var(--lg-tint) 86%, transparent);
+}
+
+.lg-glass[data-tint][data-variant="clear"] {
+  background-color: color-mix(in srgb, var(--lg-tint) 70%, transparent);
+}
+
+/* Interactive glass answers a press as a control's does: lit under the
+   pointer, and (see usePress) grown and pulled after a drag. */
+.lg-glass[data-interactive] {
+  cursor: default;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 200ms ease;
+}
+
+.lg-glass[data-interactive]::after {
+  background: radial-gradient(
+    circle 180px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgb(255 255 255 / 0.2),
+    rgb(255 255 255 / 0.07) 55%,
+    transparent
+  );
+}
+
+.lg-glass[data-interactive][data-pressed]:not([data-tint]) {
+  background-color: var(--lg-glass-active);
+  transition-duration: 0s;
+}
+
+.lg-glass[data-interactive][data-pressed][data-variant="clear"]:not([data-tint]) {
+  background-color: var(--lg-glass-clear-active);
+}
+
+/* Button */

@@ -1,0 +1,272 @@
+services:
+
+  proxy:
+    image: traefik:v3.7
+    volumes:
+      # Add Docker as a mounted volume, so that Traefik can read the labels of other services
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command:
+      # Enable Docker in Traefik, so that it reads labels from Docker services
+      - --providers.docker
+      # Do not expose all Docker services, only the ones explicitly exposed
+      - --providers.docker.exposedbydefault=false
+      # Create an entrypoint "http" listening on port 80
+      - --entrypoints.http.address=:80
+      # Enable the access log, with HTTP requests
+      - --accesslog
+      # Enable the Traefik log, for configurations and errors
+      - --log
+
+  db:
+    image: pgvector/pgvector:pg18-trixie
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+    volumes:
+      - app-db-data:/var/lib/postgresql
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Variable not set}
+      - POSTGRES_DB=app
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - app-redis-data:/data
+
+  model-service:
+    image: supply-demand-model-service:latest
+    build:
+      context: ./model_service
+      target: ${MODEL_SERVICE_TARGET:-runtime}
+    environment:
+      MODEL_BACKEND: ${MODEL_BACKEND:-hashing}
+      HF_HOME: /models
+    volumes:
+      - ${MODEL_CACHE_PATH:-./.model-cache}:/models
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  adminer:
+    image: adminer
+    depends_on:
+      - db
+    environment:
+      - ADMINER_DESIGN=pepa-linha-dark
+    labels:
+      # Enable Traefik for this service
+      - traefik.enable=true
+      # Route HTTP traffic for the Adminer subdomain
+      - traefik.http.routers.adminer-http.rule=Host(`adminer.${DOMAIN:-localhost}`)
+      - traefik.http.routers.adminer-http.entrypoints=http
+      # Define the port inside of the Docker service to use
+      - traefik.http.services.adminer.loadbalancer.server.port=8080
+
+  prestart:
+    image: backend:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["bash", "scripts/prestart.sh"]
+    environment:
+      FASTAPI_ENV: ${FASTAPI_ENV:-}
+      PROJECT_NAME: ${PROJECT_NAME:?Variable not set}
+      SECRET_KEY: ${SECRET_KEY:?Variable not set}
+      FIRST_SUPERUSER: ${FIRST_SUPERUSER:?Variable not set}
+      FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:?Variable not set}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Variable not set}@db:5432/app
+
+  backend:
+    image: backend:latest
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+      redis:
+        condition: service_healthy
+        restart: true
+      model-service:
+        condition: service_healthy
+        restart: true
+      prestart:
+        condition: service_completed_successfully
+    environment:
+      FASTAPI_ENV: ${FASTAPI_ENV:-}
+      PROJECT_NAME: ${PROJECT_NAME:?Variable not set}
+      SECRET_KEY: ${SECRET_KEY:?Variable not set}
+      FIRST_SUPERUSER: ${FIRST_SUPERUSER:?Variable not set}
+      FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:?Variable not set}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAILS_FROM_EMAIL: ${EMAILS_FROM_EMAIL}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Variable not set}@db:5432/app
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-5-mini}
+      LLM_FAST_MODEL: ${LLM_FAST_MODEL:-}
+      LLM_REASONING_MODEL: ${LLM_REASONING_MODEL:-}
+      LLM_ENABLE_THINKING: ${LLM_ENABLE_THINKING:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-20}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-0}
+      REDIS_URL: redis://redis:6379/0
+      PA_SHARE_DAILY_MAX_COST_USD: ${PA_SHARE_DAILY_MAX_COST_USD:-1.0}
+      PA_SHARE_RESERVED_COST_USD: ${PA_SHARE_RESERVED_COST_USD:-0.01}
+      TASK_QUEUE_MODE: arq
+      MODEL_SERVICE_URL: http://model-service:8001
+      SEARCH_PROVIDER: ${SEARCH_PROVIDER:-local}
+      SEARCH_API_BASE_URL: ${SEARCH_API_BASE_URL:-https://api.siliconflow.cn/v1}
+      SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY:-}
+      SEARCH_CLOUD_REQUIRED: ${SEARCH_CLOUD_REQUIRED:-true}
+      SEARCH_MAX_BATCH_SIZE: ${SEARCH_MAX_BATCH_SIZE:-32}
+      SEARCH_MAX_TEXT_CHARS: ${SEARCH_MAX_TEXT_CHARS:-16000}
+      # Tiros MVP: 智能检索 (disabled | fake | bocha) and invite-code throttling.
+      WEB_SEARCH_PROVIDER: ${WEB_SEARCH_PROVIDER:-disabled}
+      BOCHA_API_KEY: ${BOCHA_API_KEY:-}
+      WEB_SEARCH_DAILY_LIMIT: ${WEB_SEARCH_DAILY_LIMIT:-20}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-true}
+      COMMUNITY_DEFAULT_MAX_MEMBERS: ${COMMUNITY_DEFAULT_MAX_MEMBERS:-500}
+      WORKER_MAX_JOBS: ${WORKER_MAX_JOBS:-20}
+      RANKING_MODEL_DIR: /data/ranking-models
+      MEDIA_ROOT: /media
+      MLFLOW_TRACKING_URI: sqlite:////data/mlflow.db
+    volumes:
+      - app-ranking-data:/data
+      - app-media-data:/media
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/utils/health-check/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    labels:
+      # Enable Traefik for this service
+      - traefik.enable=true
+
+      # Define the port inside of the Docker service to use
+      - traefik.http.services.backend.loadbalancer.server.port=8000
+
+      # Route HTTP traffic for this domain
+      - traefik.http.routers.backend-http.rule=Host(`${DOMAIN:-localhost}`)
+      - traefik.http.routers.backend-http.entrypoints=http
+
+  worker:
+    image: backend:latest
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      model-service:
+        condition: service_healthy
+      prestart:
+        condition: service_completed_successfully
+    command: ["arq", "app.worker.WorkerSettings"]
+    environment:
+      FASTAPI_ENV: ${FASTAPI_ENV:-}
+      PROJECT_NAME: ${PROJECT_NAME:?Variable not set}
+      SECRET_KEY: ${SECRET_KEY:?Variable not set}
+      FIRST_SUPERUSER: ${FIRST_SUPERUSER:?Variable not set}
+      FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:?Variable not set}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Variable not set}@db:5432/app
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-5-mini}
+      LLM_FAST_MODEL: ${LLM_FAST_MODEL:-}
+      LLM_REASONING_MODEL: ${LLM_REASONING_MODEL:-}
+      LLM_ENABLE_THINKING: ${LLM_ENABLE_THINKING:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-20}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-0}
+      REDIS_URL: redis://redis:6379/0
+      TASK_QUEUE_MODE: arq
+      MODEL_SERVICE_URL: http://model-service:8001
+      SEARCH_PROVIDER: ${SEARCH_PROVIDER:-local}
+      SEARCH_API_BASE_URL: ${SEARCH_API_BASE_URL:-https://api.siliconflow.cn/v1}
+      SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY:-}
+      SEARCH_CLOUD_REQUIRED: ${SEARCH_CLOUD_REQUIRED:-true}
+      SEARCH_MAX_BATCH_SIZE: ${SEARCH_MAX_BATCH_SIZE:-32}
+      SEARCH_MAX_TEXT_CHARS: ${SEARCH_MAX_TEXT_CHARS:-16000}
+      # Tiros MVP: 智能检索 (disabled | fake | bocha) and invite-code throttling.
+      WEB_SEARCH_PROVIDER: ${WEB_SEARCH_PROVIDER:-disabled}
+      BOCHA_API_KEY: ${BOCHA_API_KEY:-}
+      WEB_SEARCH_DAILY_LIMIT: ${WEB_SEARCH_DAILY_LIMIT:-20}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-true}
+      COMMUNITY_DEFAULT_MAX_MEMBERS: ${COMMUNITY_DEFAULT_MAX_MEMBERS:-500}
+      WORKER_MAX_JOBS: ${WORKER_MAX_JOBS:-20}
+      RANKING_MODEL_DIR: /data/ranking-models
+      MEDIA_ROOT: /media
+      MLFLOW_TRACKING_URI: sqlite:////data/mlflow.db
+    volumes:
+      - app-ranking-data:/data
+      - app-media-data:/media
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.19.1
+    profiles: ["monitoring"]
+    environment:
+      DATA_SOURCE_URI: db:5432/app?sslmode=disable
+      DATA_SOURCE_USER: postgres
+      DATA_SOURCE_PASS: ${POSTGRES_PASSWORD:?Variable not set}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.80.2
+    profiles: ["monitoring"]
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_EXPORTER_CHECK_SINGLE_KEYS: arq:queue
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    profiles: ["monitoring"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    depends_on:
+      - postgres-exporter
+      - redis-exporter
+
+volumes:
+  app-media-data:
+  app-db-data:
+  app-redis-data:
+  app-ranking-data:
+
+# Keep the project bridge narrow and away from the campus portal at
+# 172.18.18.61. Docker's automatic /16 allocation would otherwise capture
+# that address before traffic can reach the Wi-Fi gateway.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.240.0/24

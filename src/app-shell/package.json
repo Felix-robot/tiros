@@ -1,0 +1,27 @@
+{
+  "name": "tiros-app-shell",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tiros 安卓/iOS 外壳（Capacitor 7，远程 URL 模式）",
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#F7F7F5' --iconBackgroundColorDark '#0E0E10' --splashBackgroundColor '#F7F7F5' --splashBackgroundColorDark '#0E0E10'",
+    "android:apk": "cap sync android && cd android && ./gradlew assembleRelease",
+    "android:aab": "cap sync android && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.6.11"
+  },
+  "allowScripts": {
+    "sharp@0.32.6": true
+  }
+}

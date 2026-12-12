@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REPLACE_TEAMID.cn.tryalook.tiros"],
+        "components": [
+          { "/": "/api/*", "exclude": true },
+          { "/": "/*" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "version": "pilot-judgment-v2",
+  "label_scale": {
+    "0": "completely irrelevant",
+    "1": "partially relevant",
+    "2": "worth contacting",
+    "3": "highly suitable"
+  },
+  "cases": [
+    {
+      "query_id": "data-insight-partner",
+      "request_type": "TALENT",
+      "circle": "PUBLIC",
+      "query": "寻找数据科学伙伴做指标洞察",
+      "relevance": {"data-scientist": 3, "bi-consultant": 2, "marketing": 0}
+    },
+    {
+      "query_id": "flutter-builder",
+      "request_type": "PROJECT",
+      "circle": "PUBLIC",
+      "query": "寻找 Flutter 工程师共同开发移动应用",
+      "relevance": {"flutter-senior": 3, "mobile-generalist": 2, "backend-only": 0}
+    },
+    {
+      "query_id": "remote-design-review",
+      "request_type": "CONSULTING",
+      "circle": "DESIGN",
+      "query": "远程产品设计评审与用户研究",
+      "relevance": {"ux-researcher": 3, "product-designer": 2, "onsite-only": 1}
+    },
+    {
+      "query_id": "campus-mentor",
+      "request_type": "MENTORING",
+      "circle": "ALUMNI",
+      "query": "校友圈内寻找创业导师",
+      "relevance": {"alumni-founder": 3, "public-coach": 1, "student": 0}
+    },
+    {
+      "query_id": "venue-resource",
+      "request_type": "RESOURCE",
+      "circle": "EVENT",
+      "query": "两周内需要可容纳百人的活动场地",
+      "relevance": {"event-space-120": 3, "meeting-room-20": 0, "venue-agent": 2}
+    },
+    {
+      "query_id": "bilingual-copy",
+      "request_type": "SERVICE",
+      "circle": "PUBLIC",
+      "query": "中英文产品文案润色，接受异步远程协作",
+      "relevance": {"bilingual-writer": 3, "translator": 2, "local-sales": 0}
+    }
+  ]
+}

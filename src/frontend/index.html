@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- the colour of the browser / home-screen app status bar, and the strip right under WeChat's title bar
+         (that black bar itself can't be changed from a page: only mini-programs and JS-SDK pages of an official
+         account with a filed domain can, and we have neither). core/theme.ts keeps it in step with the theme. -->
+    <meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tiros" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Tiros</title>
+    <link rel="icon" type="image/webp" href="/assets/images/tiro.webp" />
+    <!-- shown until the app's first render replaces it: the page is never blank while scripts load -->
+    <style>
+      html,body{margin:0;background:#F7F7F5}
+      html.dk,html.dk body{background:#0E0E10}
+      @media (min-width:761px){html,body{background:#E2E2DF}html.dk,html.dk body{background:#050506}}
+      .boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+      .boot svg{width:64px;height:64px}
+    </style>
+    <script src="/boot.js"></script>
+  </head>
+  <body>
+    <div id="root"><div class="boot" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="#4462FF" d="M96.5 50L95.7 54.5L93.5 58.7L90.2 62.2L86.3 65L82.4 67.3L78.8 69.2L75.8 71.2L73.3 73.3L71.2 75.8L69.2 78.8L67.3 82.4L65 86.3L62.2 90.2L58.7 93.5L54.5 95.7L50 96.5L45.5 95.7L41.3 93.5L37.8 90.2L35 86.3L32.7 82.4L30.8 78.8L28.8 75.8L26.7 73.3L24.2 71.2L21.2 69.2L17.6 67.3L13.7 65L9.8 62.2L6.5 58.7L4.3 54.5L3.5 50L4.3 45.5L6.5 41.3L9.8 37.8L13.7 35L17.6 32.7L21.2 30.8L24.2 28.8L26.7 26.7L28.8 24.2L30.8 21.2L32.7 17.6L35 13.7L37.8 9.8L41.3 6.5L45.5 4.3L50 3.5L54.5 4.3L58.7 6.5L62.2 9.8L65 13.7L67.3 17.6L69.2 21.2L71.2 24.2L73.3 26.7L75.8 28.8L78.8 30.8L82.4 32.7L86.3 35L90.2 37.8L93.5 41.3L95.7 45.5Z"/><ellipse cx="41" cy="47" rx="4.2" ry="6.4" fill="#F5F6FA"/><ellipse cx="59" cy="47" rx="4.2" ry="6.4" fill="#F5F6FA"/></svg></div></div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

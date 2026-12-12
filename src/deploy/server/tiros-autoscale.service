@@ -1,0 +1,12 @@
+[Unit]
+Description=Tiros hardware auto-scale on boot (detects Lighthouse bundle upgrade automatically)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/tiros/release/deploy/server/autoscale.sh --apply
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

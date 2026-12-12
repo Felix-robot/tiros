@@ -1,0 +1,50 @@
+{
+  "appId": "cn.tryalook.tiros",
+  "appName": "Tiros",
+  "webDir": "www",
+  "backgroundColor": "#F7F7F5",
+  "loggingBehavior": "debug",
+  "server": {
+    "url": "https://tiro.tryalook.cn",
+    "hostname": "tiro.tryalook.cn",
+    "androidScheme": "https",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "tiro.tryalook.cn"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "appendUserAgent": "TirosApp/1.0 (Android)",
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false,
+    "appendUserAgent": "TirosApp/1.0 (iOS)"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 200,
+      "backgroundColor": "#F7F7F5",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_INSIDE",
+      "splashFullScreen": false,
+      "splashImmersive": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "LIGHT",
+      "backgroundColor": "#F7F7F5"
+    },
+    "App": {
+      "disableBackButtonHandler": true
+    }
+  }
+}

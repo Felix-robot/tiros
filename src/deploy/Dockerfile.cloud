@@ -1,0 +1,28 @@
+FROM python:3.14-slim
+
+# ffmpeg turns short videos into animated stickers (app/stickers/convert.py); without it
+# video stickers answer 503 and everything else works. Production builds use THIS file
+# (deploy/server/release.sh), not backend/Dockerfile.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:0.9.26 /uv /bin/uv
+
+ENV PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    PATH="/app/.venv/bin:$PATH"
+
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+COPY backend/pyproject.toml backend/pyproject.toml
+RUN uv sync --frozen --no-dev --package app --no-install-workspace
+
+COPY backend backend
+RUN uv sync --frozen --no-dev --package app
+
+WORKDIR /app/backend
+# Caddy sets X-Forwarded-For; trust it so request.client is the real caller.
+# scripts/start_api.py substitutes WEB_CONCURRENCY from autoscale.env when set.
+ENTRYPOINT ["python", "scripts/start_api.py"]
+CMD ["fastapi", "run", "--workers", "1", "--forwarded-allow-ips", "*"]

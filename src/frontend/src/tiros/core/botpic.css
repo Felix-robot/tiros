@@ -1,0 +1,108 @@
+/* BotPic (core/botpic.tsx): the pre-rendered mascot kept alive with compositor-only motion */
+.bpic {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--bs);
+  height: var(--bs);
+  pointer-events: none;
+}
+/* sway: a slow lean from side to side, pivoting where it sits */
+.bpic-s,
+.bpic-b {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 88%;
+}
+.bpic-s {
+  animation: bpic-sway 7.4s ease-in-out var(--bd, 0s) infinite;
+}
+/* breathing: a gentle squash and stretch with a small bob */
+.bpic-b {
+  animation: bpic-breathe 3.6s ease-in-out var(--bd, 0s) infinite;
+}
+.bpic .bpic-i {
+  position: absolute;
+  right: auto;
+  bottom: auto;
+  max-width: none;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* the closed eyes fade in and out over the open ones: one blink, later a double blink */
+.bpic .bpic-c {
+  opacity: 0;
+  animation: bpic-blink var(--bk, 9s) linear var(--bd, 0s) infinite;
+}
+/* calm: blink only. In the app the bot sits among liquid-glass controls (SVG backdrop filters), and any
+   continuous motion on screen makes the browser redraw all of them every frame (60 fps → ~20 fps, measured) */
+.bpic.calm .bpic-s,
+.bpic.calm .bpic-b {
+  animation: none;
+}
+@keyframes bpic-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes bpic-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  45% {
+    transform: translateY(calc(var(--bs) * -0.03)) scale(0.985, 1.03);
+  }
+}
+@keyframes bpic-blink {
+  0%,
+  41%,
+  43.4%,
+  90%,
+  91.7%,
+  93.4%,
+  95.1%,
+  100% {
+    opacity: 0;
+  }
+  41.8%,
+  42.4%,
+  90.6%,
+  91.1%,
+  94%,
+  94.5% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bpic-s,
+  .bpic-b,
+  .bpic .bpic-c {
+    animation: none;
+  }
+}
+.phone.rm .bpic-s,
+.phone.rm .bpic-b,
+.phone.rm .bpic .bpic-c {
+  animation: none;
+}
+/* the default-look avatar in the app: the picture, with the real renderer laid over it while the agent works */
+.abot-pic {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: var(--bs);
+  height: var(--bs);
+}
+.abot-pic .abot-over {
+  position: absolute;
+  inset: 0;
+}
+.bpic.is-off {
+  visibility: hidden;
+}

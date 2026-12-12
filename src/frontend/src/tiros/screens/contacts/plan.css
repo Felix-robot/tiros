@@ -1,0 +1,169 @@
+/* 会员 / 群套餐 (Plan.tsx), in V9's own tokens. */
+.pl-scroll {
+  padding-bottom: var(--s8);
+}
+.pl-now {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.pl-now.on {
+  background: var(--acc-soft);
+}
+.pl-now small {
+  font-size: var(--t-cap);
+  color: var(--sub);
+}
+.pl-now b {
+  font-size: var(--t-title);
+  line-height: var(--t-title-lh);
+  font-weight: 700;
+}
+.pl-now.on b {
+  color: var(--acc-text);
+}
+.pl-now span {
+  font-size: var(--t-sub);
+  color: var(--sub);
+}
+
+.pl-cmp {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  color: var(--ink);
+}
+.pl-cmp th,
+.pl-cmp td {
+  padding: 10px 4px;
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+  box-shadow: inset 0 -0.5px 0 var(--line);
+}
+.pl-cmp tbody th {
+  text-align: left;
+  white-space: normal;
+  color: var(--sub);
+}
+.pl-cmp thead th {
+  font-size: var(--t-cap);
+  color: var(--sub);
+  padding-top: 0;
+}
+.pl-cmp .plus {
+  color: var(--acc-text);
+  font-weight: 700;
+}
+.pl-cmp thead .plus {
+  font-weight: 700;
+}
+
+.pl-buy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+.pl-opt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+  text-align: left;
+}
+.pl-opt.best {
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+}
+.pl-opt b {
+  font-size: var(--t-sub);
+  font-weight: 500;
+  color: var(--sub);
+}
+.pl-opt span,
+.pl-price {
+  font-size: var(--t-title);
+  line-height: var(--t-title-lh);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pl-opt small,
+.pl-price small {
+  font-size: var(--t-cap);
+  font-weight: 400;
+  color: var(--sub);
+}
+.pl-opt em {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-style: normal;
+  font-size: var(--t-cap);
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--acc-soft);
+  color: var(--acc-text);
+}
+
+.pl-redeem {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+}
+.pl-redeem .input {
+  flex: 1;
+  min-width: 0;
+  letter-spacing: 0.04em;
+}
+.pl-redeem .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.pl-card {
+  margin-top: var(--s2);
+  padding: var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+}
+.pl-card + .pl-card {
+  margin-top: var(--s3);
+}
+.pl-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s2);
+}
+.pl-card header b {
+  font-size: var(--t-head);
+  font-weight: 700;
+}
+.pl-card ul {
+  margin: var(--s2) 0 var(--s3);
+  padding-left: 1.1em;
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  color: var(--sub);
+}
+.pl-card ul:last-child {
+  margin-bottom: 0;
+}
+.pl-card li + li {
+  margin-top: 4px;
+}

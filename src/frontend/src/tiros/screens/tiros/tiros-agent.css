@@ -1,0 +1,507 @@
+/* Tiros assistant screens: the pieces V9 did not draw (safe Markdown in replies, the research card, approvals,
+   run states, the AI label). V9 tokens and type only. */
+
+/* ---------- replies: Markdown subset ---------- */
+.md > * {
+  margin: 0;
+}
+.md > * + * {
+  margin-top: 8px;
+}
+.md h4 {
+  font-size: var(--t-read);
+  line-height: var(--t-read-lh);
+  font-weight: 700;
+}
+.md ul,
+.md ol {
+  padding-left: 1.3em;
+}
+.md li + li {
+  margin-top: 2px;
+}
+.md b {
+  font-weight: 600;
+}
+.md code {
+  font:
+    13px / 1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  background: var(--fill);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.md a {
+  color: var(--acc-text);
+  word-break: break-all;
+}
+
+/* AI-generated content is labelled where it appears (small, never louder than the content) */
+.ai-mark {
+  margin: 4px 0 0;
+  font-size: var(--t-cap);
+  line-height: var(--t-cap-lh);
+  color: var(--muted);
+}
+.req .ai-mark {
+  margin-top: var(--s3);
+}
+.pa-ai-note {
+  align-self: center;
+  margin: 0 auto;
+  max-width: 280px;
+  font-size: var(--t-cap);
+  line-height: var(--t-cap-lh);
+  color: var(--muted);
+  text-align: center;
+}
+.pa-ai-line {
+  display: block;
+  margin-top: 10px;
+  font-size: var(--t-cap);
+  color: var(--muted);
+}
+.pa-earlier {
+  align-self: center;
+  font-size: var(--t-sub);
+  min-height: 32px;
+}
+
+/* ---------- run states in the feed ---------- */
+.pa-state {
+  align-self: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  color: var(--sub);
+}
+.pa-state .link {
+  font-size: var(--t-sub);
+}
+.me-text.failed {
+  opacity: 0.55;
+}
+.pa-out-err {
+  align-self: flex-end;
+  justify-content: flex-end;
+  text-align: right;
+  max-width: 82%;
+}
+
+/* approval: the request about to go out, with the two answers */
+.pa-eff {
+  margin: var(--s2) 0 0;
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  color: var(--sub);
+}
+.req .row2.pa-acts,
+.req .row2.rc-acts {
+  margin-top: var(--s3);
+}
+.mem-note .tag-prop .row2 {
+  margin-top: 2px;
+}
+.pa-badge {
+  margin-left: 6px;
+  height: 20px;
+  vertical-align: 1px;
+}
+
+/* ---------- web research ---------- */
+.rc-asof {
+  margin: 2px 0 0;
+  font-size: var(--t-cap);
+  line-height: var(--t-cap-lh);
+  color: var(--sub);
+}
+.rc-sum {
+  margin-top: var(--s2);
+  font-size: var(--t-body);
+  line-height: var(--t-body-lh);
+}
+.rc-status {
+  color: var(--ink-2);
+}
+.rc-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--s2);
+  min-height: 28px;
+  font-size: var(--t-sub);
+}
+.rc-more .ico {
+  width: 15px;
+  height: 15px;
+}
+.rc-miss {
+  margin: var(--s2) 0 0;
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+}
+.rc-stop {
+  font-size: var(--t-sub);
+  padding: 0 4px;
+  min-height: 28px;
+}
+.cite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 9px;
+  background: var(--acc-soft);
+  color: var(--acc-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.rc-src {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  border-top: 0.5px solid var(--line);
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+  text-align: left;
+}
+.rc-src > .ico {
+  width: 16px;
+  height: 16px;
+}
+.rc-src .chev {
+  margin-left: auto;
+  width: 15px;
+  height: 15px;
+  color: var(--sub);
+}
+.rc-rec {
+  width: 100%;
+  margin-top: var(--s3);
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s3);
+  text-align: left;
+}
+.rc-rec > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.rc-rec .stack .av {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.rc-confirm {
+  margin: 0;
+  font-size: var(--t-cap);
+  color: var(--sub);
+  text-align: center;
+}
+.rc-steps {
+  list-style: none;
+  margin: var(--s2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rc-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  color: var(--muted);
+}
+.rc-step.on {
+  color: var(--ink);
+}
+.rc-step.done {
+  color: var(--ink-2);
+}
+.rc-steps .dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+}
+.rc-step.on .dot {
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+}
+.rc-step.done .dot {
+  background: var(--acc);
+  box-shadow: none;
+  color: var(--on-acc);
+}
+.rc-steps .dot .ico {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.4;
+}
+.src-list .row {
+  color: var(--ink);
+  text-decoration: none;
+}
+.src-n {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fill);
+  font-size: var(--t-cap);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.src-list .tx b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- find people ---------- */
+.pa-more-c {
+  display: block;
+  margin: var(--s1) auto 0;
+  min-height: 32px;
+  font-size: var(--t-sub);
+}
+.pa-inv-who {
+  padding: 0;
+  min-height: 52px;
+  background: none;
+  margin: 0 0 var(--s3);
+}
+.pa-cand-detail .cap:first-of-type {
+  margin-top: var(--s5);
+}
+.pa-reasons {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--t-body);
+  line-height: var(--t-body-lh);
+  color: var(--ink);
+}
+.pa-reasons li + li {
+  margin-top: 4px;
+}
+.pa-cand-detail .ai-mark {
+  margin-top: var(--s4);
+}
+.pa-req-run {
+  margin-top: var(--s3);
+}
+.pa-req-run .req {
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+
+/* ---------- agent page, persona editor ---------- */
+.ag-prefs {
+  margin-top: 0;
+}
+.agent-scr .cap {
+  margin-top: var(--s6);
+}
+.agent-scr .foot {
+  margin-top: var(--s4);
+}
+.pa-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pa-count.err {
+  color: var(--danger);
+}
+.chip.pa-quota {
+  cursor: default;
+}
+
+/* 找人 rows have no more button: keep the time off the edge */
+.records-scr .srow > time:last-child {
+  margin-right: var(--s3);
+}
+.pa-cd-t {
+  margin: 0 0 6px;
+  font-size: var(--t-read);
+  line-height: 22px;
+  font-weight: 600;
+}
+/* self-reported institution: a quiet note after the school name */
+.pa-unver {
+  margin-left: 4px;
+  font-size: var(--t-cap);
+  color: var(--muted);
+}
+
+/* phone fit: the Markdown editors never grow taller than the screen (they scroll inside) */
+.md-edit {
+  min-height: min(620px, max(180px, calc(100dvh - var(--ti) - 44px - 96px)));
+  height: min(620px, max(180px, calc(100dvh - var(--ti) - 44px - 96px)));
+}
+
+/* phone fit: typing on a short screen (Android resizes the page for the keyboard) keeps room for the feed */
+@media (max-height: 480px) {
+  .tiros-scr .inbox textarea {
+    max-height: 66px;
+  }
+  .tiros-scr:has(.dock textarea:focus) .chips {
+    display: none;
+  }
+}
+
+/* 完善资料 chip above the composer (shown while the profile is empty; × hides it on this device) */
+.chip.pa-nudge {
+  padding: 0 4px 0 0;
+  gap: 0;
+}
+.pa-nudge-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 6px 0 12px;
+  color: var(--ink);
+  font-size: var(--t-sub);
+  white-space: nowrap;
+}
+.pa-nudge .pa-nudge-go .ico {
+  width: 13px;
+  height: 13px;
+  color: var(--ink-2);
+}
+.pa-nudge-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--sub);
+}
+.pa-nudge .pa-nudge-x .ico {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- 一键找人 results (found.tsx) ---------- */
+.pa-found .cand.pa-found-c {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "who" "why" "act";
+}
+.pa-found .pa-found-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding-left: 52px;
+  margin-top: 2px;
+}
+.pa-found .pa-found-acts .state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+}
+.pa-found .pa-found-pub {
+  display: block;
+  margin: var(--s2) 0 0;
+  min-height: 36px;
+  font-size: var(--t-sub);
+  text-align: left;
+}
+.pa-found .pa-post-hits {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+/* ---------- AI-Native free-form card onboarding (guide.tsx) ---------- */
+.pa-onboard {
+  margin: 18px auto 12px;
+  max-width: 360px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+.pa-ob-hd {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pa-ob-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tint-bg, var(--fill-2));
+  color: var(--tint, var(--ink));
+  font-size: 12px;
+  font-weight: 600;
+}
+.pa-ob-badge .ico {
+  width: 12px;
+  height: 12px;
+}
+.pa-ob-hd b {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.pa-ob-hd p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sub);
+}
+.pa-ob-qs {
+  margin: 10px 0 12px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.pa-ob-ta {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--fill-1, rgba(127, 127, 127, 0.06));
+  color: var(--ink);
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: vertical;
+  font-family: inherit;
+}
+.pa-ob-ta:focus {
+  outline: none;
+  border-color: var(--tint, var(--ink-2));
+}
+.pa-ob-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}

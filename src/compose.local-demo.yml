@@ -1,0 +1,32 @@
+services:
+  db:
+    volumes:
+      - ${DEMO_DATA_ROOT:?Set DEMO_DATA_ROOT}/postgres:/var/lib/postgresql
+
+  redis:
+    volumes:
+      - ${DEMO_DATA_ROOT:?Set DEMO_DATA_ROOT}/redis:/data
+
+  backend:
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    environment:
+      MODEL_SERVICE_URL: http://host.docker.internal:8001
+      RANKING_MODEL_DIR: /data/ranking-models
+      MLFLOW_TRACKING_URI: sqlite:////data/mlflow.db
+      MEDIA_CLAMD_SOCKET: /clamav/clamd.sock
+    volumes:
+      - ${DEMO_DATA_ROOT:?Set DEMO_DATA_ROOT}/ranking:/data
+      - ${DEMO_DATA_ROOT:?Set DEMO_DATA_ROOT}/media:/media
+      - ${DEMO_DATA_ROOT:?Set DEMO_DATA_ROOT}/runtime/clamav/socket:/clamav
+
+  worker:
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    environment:
+      MODEL_SERVICE_URL: http://host.docker.internal:8001
+      RANKING_MODEL_DIR: /data/ranking-models
+      MLFLOW_TRACKING_URI: sqlite:////data/mlflow.db
+    volumes:
+      - ${DEMO_DATA_ROOT:?Set DEMO_DATA_ROOT}/ranking:/data
+      - ${DEMO_DATA_ROOT:?Set DEMO_DATA_ROOT}/media:/media

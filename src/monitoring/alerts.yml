@@ -1,0 +1,12 @@
+groups:
+  - name: pilot-storage
+    rules:
+      - alert: PostgreSQLUnavailable
+        expr: pg_up == 0 or up{job="postgres"} == 0
+        for: 2m
+      - alert: RedisUnavailable
+        expr: redis_up == 0 or up{job="redis"} == 0
+        for: 2m
+      - alert: AgentQueueBacklog
+        expr: redis_key_size{job="redis",key="arq:queue"} > 100
+        for: 5m

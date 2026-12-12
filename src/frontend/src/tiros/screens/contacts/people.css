@@ -1,0 +1,386 @@
+/* Additions for the people screens (profile boards, 「Tiros 眼中的你」, tag editor) in V9's own tokens. */
+
+/* school is self-declared */
+.ph-org .pp-unv {
+  font-size: var(--t-cap);
+  color: var(--sub);
+  margin-left: 2px;
+}
+
+/* 「Tiros 眼中的你 / ta」 card */
+.pp-card {
+  display: block;
+  width: 100%;
+  margin-top: var(--s4);
+  text-align: left;
+  color: var(--ink);
+}
+.pp-card .sec-h {
+  display: flex;
+}
+.pp-h {
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  font-weight: 700;
+  color: var(--ink);
+}
+.pp-h .cap-note {
+  margin-left: 6px;
+}
+.pp-pend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-cap);
+  color: var(--danger);
+  font-weight: 500;
+}
+.pp-pend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+.pp-ins {
+  display: block;
+}
+.pp-ins + .pp-ins {
+  margin-top: var(--s3);
+}
+.pp-ins small {
+  display: block;
+  font-size: var(--t-cap);
+  color: var(--sub);
+}
+.pp-ins .ph-tags {
+  margin-top: 6px;
+}
+.pp-card .ptag {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.pp-card .ptag.pp-pending {
+  color: var(--sub);
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--line-2);
+  outline-offset: -1px;
+}
+.pp-hint {
+  display: block;
+  font-size: var(--t-sub);
+  line-height: var(--t-sub-lh);
+  color: var(--ink-2);
+}
+
+/* the three boards: one card, a row each (title · summary ›) */
+.pp-boards {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--s3);
+  padding: 0 var(--s4);
+}
+.pp-board {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 52px;
+  padding: 10px 0;
+  text-align: left;
+  color: var(--ink);
+}
+.pp-board + .pp-board {
+  box-shadow: inset 0 0.5px 0 var(--line);
+}
+.pp-board b {
+  flex: none;
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+.pp-board small {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pp-board small.dim {
+  color: var(--muted);
+}
+.pp-board .pp-chev {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: -4px;
+  color: var(--muted);
+}
+.pp-empty {
+  margin: var(--s3) 0 0;
+  font-size: var(--t-sub);
+  color: var(--sub);
+}
+.pp-sheet {
+  padding: var(--s2) 0 var(--s4);
+}
+.pp-note {
+  margin: var(--s3) 0 0;
+  font-size: var(--t-body);
+  line-height: var(--t-body-lh);
+}
+.row .tx b.pp-wrap,
+.pp-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pp-gone {
+  padding-top: calc(var(--ti) + 80px);
+}
+
+/* editme */
+.tag.press .ico {
+  width: 14px;
+  height: 14px;
+}
+.tags-edit .pp-star {
+  margin-right: -4px;
+}
+.tags-edit .pp-star.on {
+  color: var(--acc-text);
+}
+.tags-edit .pp-star.on .ico {
+  fill: currentColor;
+}
+.cam-dot.pp-busy {
+  animation: pp-pulse 1s ease-in-out infinite;
+}
+@keyframes pp-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.phone.rm .cam-dot.pp-busy {
+  animation: none;
+}
+.pp-setup {
+  margin: 0 0 var(--s3);
+}
+.glist.pp-gap {
+  margin-top: var(--s5);
+}
+.pp-tagsheet .search {
+  margin: var(--s2) 0 var(--s1);
+}
+.pp-tagsheet-n {
+  margin: 0 0 var(--s1);
+}
+.pp-tagsheet .tags {
+  padding-bottom: var(--s2);
+}
+
+/* 三板块 editor */
+.pp-opts {
+  padding: var(--s1) 0 var(--s1);
+}
+.cap.pp-subcap {
+  margin-top: var(--s4);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.row .pp-tx {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 2px 0;
+}
+.row .pp-tx small {
+  overflow-wrap: anywhere;
+}
+.pp-prefill {
+  margin: var(--s1) 0 0;
+}
+.pp-lead {
+  margin: var(--s5) 0 0;
+}
+
+/* 一句话介绍 under the name and handle */
+.ph-headline {
+  margin: var(--s2) 0 0;
+  font-size: var(--t-body);
+  line-height: var(--t-body-lh);
+  font-weight: 600;
+}
+
+/* 联系人申请 */
+.cr-row .pcell {
+  flex: 1;
+  min-width: 0;
+}
+.cr-acts {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.cr-entry .trail .badge {
+  position: static;
+  margin-right: 2px;
+}
+
+/* 我 (fourth tab): profile header, then grouped entries */
+.mine-sp {
+  flex: 1;
+}
+.mine-head {
+  padding: var(--s4) 0 var(--s4);
+}
+.mine-who {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  text-align: left;
+}
+.mine-who .av {
+  flex: none;
+}
+.mine-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.mine-id b {
+  font-size: var(--t-title);
+  line-height: var(--t-title-lh);
+  color: var(--ink);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mine-handle {
+  color: var(--sub);
+  font-size: var(--t-sub);
+}
+.mine-hl {
+  font-size: var(--t-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mine-hl.ph {
+  color: var(--sub);
+}
+.mine-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}
+.mine-bar .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.mine-scroll > .glist.set:first-of-type {
+  margin-top: 0;
+}
+
+/* 我 header: bell (通知, red dot while unread) + QR */
+.mine-hr {
+  display: flex;
+  gap: var(--s2);
+  flex: none;
+}
+.mine-bell {
+  position: relative;
+}
+.mine-bell .ndot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger, #ff3b30);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.mine-bar .fol {
+  gap: var(--s4);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.mine-bar .fol button {
+  white-space: nowrap;
+}
+
+/* 通知 */
+.nt-list {
+  padding: 4px 0 24px;
+}
+.nt-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: 10px var(--gutter);
+  position: relative;
+}
+.nt-row + .nt-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--gutter) + 52px);
+  right: 0;
+  height: 0.5px;
+  background: var(--line);
+}
+.nt-row.fresh {
+  background: color-mix(in srgb, var(--acc) 7%, transparent);
+}
+.nt-av {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.nt-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.nt-t {
+  font-size: var(--t-body);
+  color: var(--ink);
+  line-height: 1.4;
+}
+.nt-t b {
+  font-weight: 600;
+}
+.nt-d {
+  font-size: var(--t-body);
+  color: var(--ink);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.nt-q,
+.nt-time {
+  font-size: var(--t-sub);
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nt-act {
+  flex: none;
+  align-self: center;
+}
+.nt-act .btn {
+  white-space: nowrap;
+}

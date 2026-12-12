@@ -1,0 +1,53 @@
+.ti-auth-stage {
+  --ink: #f1f1f1;
+  --muted: #9a9a9a;
+  --panel: #1c1c1c;
+  --line: rgba(255, 255, 255, 0.14);
+  --accent: #3272e0;
+  --danger: #ff6b6b;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 20%, #1f1d2b 0, #111 48%, #0b0b0b 85%);
+  color: var(--ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color-scheme: dark;
+}
+.ti-auth {
+  width: min(100%, 420px);
+  padding: 56px 28px 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.ti-auth-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ti-auth-brand img { width: 112px; height: auto; filter: drop-shadow(0 12px 28px rgba(140, 110, 255, 0.35)); }
+.ti-auth-brand h1 { margin: 18px 0 6px; font-size: 30px; font-weight: 700; letter-spacing: 0.02em; }
+.ti-auth-brand p { margin: 0; color: var(--muted); font-size: 14px; line-height: 21px; }
+.ti-auth-title { margin: 34px 0 18px; font-size: 20px; font-weight: 600; }
+.ti-auth-hint { margin: -8px 0 18px; color: var(--muted); font-size: 14px; line-height: 21px; }
+.ti-auth form { display: flex; flex-direction: column; gap: 12px; }
+.ti-auth-field { display: flex; flex-direction: column; gap: 6px; }
+.ti-auth-field > span { font-size: 13px; color: var(--muted); }
+.ti-auth-input {
+  display: flex; align-items: center; height: 50px; border-radius: 14px;
+  background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); padding: 0 14px; gap: 8px;
+}
+.ti-auth-input:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.ti-auth-input input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none;
+  color: var(--ink); font-size: 16px; font-family: inherit;
+}
+.ti-auth-input input::placeholder { color: #6f6f6f; }
+.ti-auth-input button { border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 4px; }
+.ti-auth-err { margin: 0; font-size: 13px; line-height: 19px; color: var(--danger); }
+.ti-auth-ok { margin: 0; font-size: 14px; line-height: 21px; color: #7fd69a; }
+.ti-auth-submit {
+  margin-top: 8px; height: 50px; border: 0; border-radius: 14px; background: var(--ink); color: #111;
+  font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+.ti-auth-submit:disabled { opacity: 0.45; cursor: default; }
+.ti-auth-links { margin-top: 20px; display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.ti-auth-links a { color: var(--ink); text-decoration: none; }
+.ti-auth-links a:hover { text-decoration: underline; }
+.ti-auth-foot { margin-top: auto; padding-top: 36px; text-align: center; font-size: 12px; color: #6a6a6a; line-height: 18px; }

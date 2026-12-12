@@ -1,0 +1,23 @@
+{
+  "judgment_set_version": "pilot-judgment-v2",
+  "baseline_version": "lexical-tags-v2.0.0",
+  "algorithm_version": "hybrid-rrf-mmr-v3.0.0",
+  "config": {
+    "rrf_k": 60,
+    "mmr_lambda": 0.85,
+    "exposure_window_days": 7,
+    "exposure_cap": 20
+  },
+  "baseline_metrics": {
+    "recall_at_10": 0.8333333333,
+    "ndcg_at_10": 0.756,
+    "mrr": 0.75
+  },
+  "candidate_metrics": {
+    "recall_at_10": 1.0,
+    "ndcg_at_10": 0.962,
+    "mrr": 1.0
+  },
+  "passed": true,
+  "notes": "Frozen pilot comparison. Runtime submissions are persisted through /api/v1/analytics/offline-evaluations with per-type and per-circle slices."
+}

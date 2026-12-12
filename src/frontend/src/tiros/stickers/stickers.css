@@ -1,0 +1,288 @@
+/* sticker panel (composer 😊) and sticker / big-emoji bubbles */
+.stk-panel {
+  border-radius: 22px;
+  padding: 8px 8px 4px;
+  box-shadow: var(--sh-soft);
+  --lg-glass: rgb(255 255 255 / 0.86);
+  display: flex;
+  flex-direction: column;
+  height: min(292px, 42vh);
+  /* vertical scrolling only: no sideways drag of the panel or its grid */
+  overflow: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.phone.dark .stk-panel {
+  --lg-glass: rgb(40 40 43 / 0.9);
+}
+.stk-panel .seg {
+  margin: 0 0 6px;
+  flex: none;
+}
+.stk-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.stk-body::-webkit-scrollbar {
+  width: 0;
+}
+.stk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.stk-cell {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition:
+    background-color var(--t-micro),
+    scale var(--spring-t) var(--spring);
+}
+.stk-cell:active {
+  background: var(--fill);
+  scale: 0.94;
+}
+.stk-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.stk-add {
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink-2);
+  background: var(--fill);
+}
+.stk-add .ico {
+  width: 24px;
+  height: 24px;
+}
+.stk-add small {
+  font-size: var(--t-cap);
+}
+.stk-add .msg-prog {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.stk-add .msg-prog svg {
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+  grid-area: 1 / 1;
+}
+.stk-add .msg-prog circle {
+  fill: none;
+  stroke-width: 3.2;
+  stroke: var(--line-2);
+}
+.stk-add .msg-prog circle + circle {
+  stroke: var(--acc);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p));
+  transition: stroke-dashoffset 0.25s linear;
+}
+.stk-add .msg-prog b {
+  grid-area: 1 / 1;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stk-ph {
+  width: 70%;
+  height: 70%;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.stk-emoji {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+}
+.stk-emoji button {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  padding: 3px;
+}
+.stk-emoji button:active {
+  background: var(--fill);
+}
+.stk-emoji img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.stk-note {
+  font-size: var(--t-cap);
+  color: var(--sub);
+  text-align: center;
+  margin: 8px 0 6px;
+}
+/* bubbles */
+.msg-stk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.mline.in .msg-stk {
+  align-items: flex-start;
+}
+.stk-pic {
+  display: block;
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+.stk-pic.emoji {
+  width: 96px;
+  height: 96px;
+}
+.stk-pic.loading {
+  border-radius: 20px;
+  background: var(--fill);
+}
+.stk-pic.missing {
+  width: auto;
+  height: auto;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: var(--fill);
+  font-size: var(--t-read);
+}
+.msg-stk .tm {
+  font-size: var(--t-2xs);
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.big-emoji {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 56px;
+  line-height: 1;
+}
+.big-emoji img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.big-emoji img:only-child {
+  width: 88px;
+  height: 88px;
+}
+.msg-stk.sending {
+  opacity: 0.6;
+}
+/* the panel takes the bottom of the screen like a keyboard: the message list ends above it */
+.phone:has(.stk-panel) .chat .scroll.chat-scroll {
+  margin-bottom: calc(min(292px, 42vh) + 6px);
+}
+/* Tiro cells: the picture has no caption, the name sits under it */
+.stk-cell.named {
+  aspect-ratio: auto;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 2px 2px;
+}
+.stk-cell.named img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.stk-cell.named small {
+  font-size: var(--t-2xs);
+  line-height: 14px;
+  color: var(--sub);
+}
+/* stickers in posts and comments */
+.post-stk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 2px;
+}
+.post-stk .stk-pic {
+  width: 96px;
+  height: 96px;
+}
+.post-stk.big .stk-pic {
+  width: 120px;
+  height: 120px;
+}
+.cmt-stk {
+  margin: 2px 0;
+}
+.cmt-stk .stk-pic {
+  width: 96px;
+  height: 96px;
+}
+.cmt-stk .big-emoji img {
+  width: 48px;
+  height: 48px;
+}
+.cmt-stk .big-emoji img:only-child {
+  width: 64px;
+  height: 64px;
+}
+.cp-stk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.cp-stk-item {
+  position: relative;
+}
+.cp-stk-item .stk-pic {
+  width: 80px;
+  height: 80px;
+}
+.cp-panel {
+  margin: 4px 0 12px;
+}
+.cp-panel .stk-panel {
+  height: 300px;
+}
+/* comments: the post page's list also ends above the open panel */
+.phone:has(.cdock .stk-panel) .scroll.post-scroll {
+  margin-bottom: calc(min(292px, 42vh) + 6px);
+}
+
+/* emoji of ours inside ordinary text (EmojiText.tsx): the picture, with the real character invisible inside
+   so copy and screen readers still get the emoji */
+.emo-i {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0 0.03em;
+  vertical-align: -0.25em;
+  overflow: hidden;
+  line-height: 1.2em;
+  text-align: center;
+  background: var(--emo) center / contain no-repeat;
+}
+.emo-i > span {
+  opacity: 0;
+}

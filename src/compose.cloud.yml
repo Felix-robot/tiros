@@ -1,0 +1,88 @@
+name: tiro-cloud
+
+# Lean overlay for a host that already runs Caddy on the external qidian_edge
+# network. It reuses the base PostgreSQL, Redis, migration and health checks.
+services:
+  proxy:
+    profiles: ["cloud-traefik"]
+
+  adminer:
+    profiles: ["cloud-admin"]
+
+  model-service:
+    profiles: ["cloud-local-model"]
+
+  db:
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+
+  redis:
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory",
+        "96mb",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+
+  prestart:
+    image: tiro-cloud:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.cloud
+    depends_on: !override
+      db:
+        condition: service_healthy
+
+  backend:
+    image: tiro-cloud:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.cloud
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.75
+    depends_on: !override
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      prestart:
+        condition: service_completed_successfully
+    environment:
+      MODEL_SERVICE_URL: ""
+      SEARCH_PROVIDER: ${SEARCH_PROVIDER:-siliconflow}
+      WORKER_MAX_JOBS: ${WORKER_MAX_JOBS:-4}
+    networks:
+      default:
+      edge:
+        aliases: [tiro-cloud-api]
+
+  worker:
+    image: tiro-cloud:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: 0.75
+    depends_on: !override
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      prestart:
+        condition: service_completed_successfully
+    environment:
+      MODEL_SERVICE_URL: ""
+      SEARCH_PROVIDER: ${SEARCH_PROVIDER:-siliconflow}
+      WORKER_MAX_JOBS: ${WORKER_MAX_JOBS:-4}
+
+networks:
+  edge:
+    external: true
+    name: qidian_edge

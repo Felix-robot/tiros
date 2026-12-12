@@ -1,0 +1,139 @@
+/* Production adjustments to the V9 stylesheet: no device mock (status bar, bezel, home indicator) on a desktop,
+   real safe-area insets on a phone, and a few states the prototype did not need (loading, errors). */
+
+/* desktop: the app is a phone-sized card in the middle of the window, without the fake device */
+@media (min-width: 761px) {
+  .phone {
+    --ti: 18px;
+    --bi: 18px;
+    border-radius: 30px;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.08),
+      0 30px 80px -20px rgb(0 0 0 / 0.28);
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overscroll-behavior: none;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+#root {
+  min-height: 100dvh;
+}
+
+.toast-host {
+  top: calc(var(--ti) + 46px);
+}
+
+/* loading: three dots that breathe, nothing that jumps */
+.blank.loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+.blank.loading .dots {
+  display: inline-flex;
+  gap: 6px;
+}
+.blank.loading .dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: tiros-dot 1.2s ease-in-out infinite;
+}
+.blank.loading .dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.blank.loading .dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes tiros-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.phone.rm .blank.loading .dots i {
+  animation: none;
+  opacity: 0.6;
+}
+
+.hintline.err {
+  color: var(--danger);
+}
+
+/* a list that is still loading more at its end */
+.more-row {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 4px;
+  color: var(--sub);
+  font-size: var(--t-cap);
+}
+
+/* screens built from the kit keep the native focus ring for keyboards only */
+.phone :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* 用户协议 / 隐私政策 */
+.legal {
+  padding: 4px 2px 24px;
+  color: var(--ink-2);
+  font-size: var(--t-sub);
+  line-height: 1.7;
+}
+.legal h3 {
+  margin: 20px 0 6px;
+  color: var(--ink);
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+.legal p {
+  margin: 0 0 8px;
+}
+.legal .legal-v {
+  color: var(--sub);
+  font-size: var(--t-cap);
+}
+
+.login a,
+a.lg-btn,
+a.lg-local {
+  text-decoration: none;
+}
+
+/* a pill button with nothing to do (for example 保存 before any change) */
+.pill-btn:disabled {
+  color: var(--muted);
+}
+
+/* 外观 › 大号聊天文字: one step up for chat bubbles (the class is set on the phone by core/theme.ts) */
+.big-text .msg {
+  font-size: 19px;
+  line-height: 26px;
+}
+
+/* short screens (WeChat's in-app browser on a phone): the sign-up consents
+   must stay reachable, so the page scrolls and the bot strip gives way first */
+.login {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-height: 760px) {
+  .lg-cast {
+    min-height: 96px;
+  }
+}

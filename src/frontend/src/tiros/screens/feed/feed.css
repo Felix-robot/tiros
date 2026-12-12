@@ -1,0 +1,200 @@
+/* 发现 group: small additions to tiros.css (V9's own sheet is left as it is) */
+
+/* a reply's like sits on the right like a comment's; tiros.css gives .rp two columns, so it wrapped to a new row */
+.rp {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+
+/* 话题 and 收藏: posts run edge to edge, as in 发现 and in a channel */
+.scroll.plist {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* 「AI 生成」 in a post's meta line and on the detail page */
+.vis.ai-tag .ico {
+  width: 12px;
+  height: 12px;
+}
+.pd-time .vis.ai-tag {
+  display: inline-flex;
+  vertical-align: -1px;
+}
+
+/* composer: an image that is still uploading */
+.cp-img.busy img {
+  opacity: 0.55;
+}
+.cp-busy {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--acc);
+  transform-origin: left;
+  animation: cp-up 1.2s ease-in-out infinite;
+}
+/* known progress: the bar fills as the bytes go up */
+.cp-busy.det {
+  animation: none;
+  transition: transform 0.25s linear;
+}
+@keyframes cp-up {
+  0% {
+    transform: scaleX(0.1);
+  }
+  50% {
+    transform: scaleX(0.9);
+  }
+  100% {
+    transform: scaleX(0.1);
+  }
+}
+/* composer: an image whose upload failed keeps its thumbnail; the whole tile is the 重试 button */
+.cp-img.fail img {
+  opacity: 0.4;
+}
+.cp-retry {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(15, 20, 25, 0.45);
+}
+.cp-img .cp-retry .ico {
+  width: 20px;
+  height: 20px;
+}
+.cp-img .cp-x {
+  z-index: 1;
+}
+/* the post text grows with what is written (the screen scrolls, not the field) */
+.cp-scroll .cp-text {
+  display: block;
+  overflow: hidden;
+}
+
+/* a deleted comment that still has replies: a grey line in its place, no actions */
+.cmt.del .cmt-text,
+.rp.del .cmt-text {
+  color: var(--sub);
+}
+.av.av-del {
+  background: var(--surface-2);
+}
+/* the photo in the comment field, still uploading */
+.cx-thumb.busy img {
+  opacity: 0.55;
+}
+/* last row clears the floating 发帖 button (fab top = bi + 134px) */
+.scroll.feed-scroll {
+  padding-bottom: calc(var(--bi) + 150px);
+}
+
+/* a comment on its way to the server: shown at once, dimmed until the server confirms it */
+.cmt.cmt-tmp.sending,
+.rp.cmt-tmp.sending {
+  opacity: 0.6;
+}
+.cmt-tmp .cmt-retry {
+  color: var(--danger, #d33);
+}
+
+/* 发现 › 关注: empty state and 推荐关注 */
+.fol-blank {
+  padding-bottom: var(--s4);
+  text-wrap: balance;
+}
+/* the last row's 关注 clears the floating 发帖 button */
+.fol-sug {
+  padding-bottom: 72px;
+}
+.fol-sug-h {
+  padding: 6px var(--gutter) 4px;
+  font-size: var(--t-sub);
+  color: var(--sub);
+  font-weight: 600;
+}
+.fol-sug .crow .fbtn {
+  flex: none;
+  white-space: nowrap;
+}
+.fol-go {
+  display: block;
+  margin: var(--s4) auto 0;
+}
+
+/* 社群频道：频道页顶部的社群标记、置顶帖的标记 */
+.ch-org {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--fill-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 18px;
+  max-width: 60vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.vis.pin-tag {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* 帖子供需对接条 */
+.post-sd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--fill-1, rgba(127, 127, 127, 0.07));
+  border: 1px solid var(--line);
+}
+.post-sd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.post-sd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--tint-bg, var(--fill-2));
+  color: var(--tint, var(--ink));
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.post-sd-badge .ico {
+  width: 11px;
+  height: 11px;
+}
+.post-sd-line b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.post-sd-btn {
+  flex: none;
+  white-space: nowrap;
+}

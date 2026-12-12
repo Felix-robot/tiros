@@ -1,0 +1,7 @@
+[Unit]
+Description=Tiro PostgreSQL backup and restore verification
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/caviar/供需agent/platform
+ExecStart=/bin/bash /home/caviar/供需agent/platform/scripts/scheduled-backup-postgres.sh /media/caviar/_home/ai/qidian-personal-agent-demo/backups

@@ -1,0 +1,79 @@
+/* Additions for the settings and help pages, in V9's own tokens. */
+
+/* 关于 Tiros: the brand bot on the dark app-icon plate (V9 Brand.compose) */
+.about-mark.st-brand {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 44%,
+      rgb(120 140 255 / 0.14),
+      rgb(120 140 255 / 0) 56%
+    ),
+    linear-gradient(160deg, #2c2d32 0%, #131417 52%, #050506 100%);
+  box-shadow:
+    0 8px 20px -8px rgb(0 0 0 / 0.4),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.09);
+}
+.about-mark.st-brand .abot,
+.about-mark.st-brand .bpic {
+  margin-top: -4px;
+}
+
+/* account: the email under its row title, forms in a centred card */
+.st-form .md-b {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.st-form .hintline {
+  margin: 0;
+}
+.st-danger-btn {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+/* storage */
+.st-keys {
+  margin: 4px 0 0;
+  font-size: var(--t-cap);
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+
+/* licences */
+.st-lic {
+  margin: 0;
+  padding: var(--s2) 0 var(--s5);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+
+/* help: search results sit under the field, the hit's category under its title */
+.h-list .h-hit {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.h-list .h-hit small {
+  font-size: var(--t-cap);
+  color: var(--sub);
+}
+.h-empty {
+  padding: var(--s5) 0;
+}
+.help-scroll .search {
+  margin-bottom: var(--s2);
+}
+
+/* 重新查看新手引导 at the end of the help home */
+.help-scroll .glist.h-guide {
+  margin-top: var(--s6);
+}

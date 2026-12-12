@@ -1,0 +1,23 @@
+{
+  "version": "judgment-v1",
+  "cases": [
+    {
+      "id": "mobile-prototype",
+      "query": "找人做移动端原型",
+      "synonyms": ["Flutter 应用开发", "跨平台 App 原型"],
+      "required_exact_terms": ["Flutter"]
+    },
+    {
+      "id": "data-insight",
+      "query": "需要数据洞察支持",
+      "synonyms": ["数据科学", "预测分析", "商业指标分析"],
+      "required_exact_terms": ["Python"]
+    },
+    {
+      "id": "growth-exclusion",
+      "query": "产品增长但不要全职创业",
+      "synonyms": ["用户增长", "增长策略"],
+      "excluded_terms": ["全职创业"]
+    }
+  ]
+}
