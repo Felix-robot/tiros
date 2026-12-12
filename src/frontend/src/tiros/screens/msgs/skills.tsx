@@ -415,10 +415,18 @@ function FeishuWebhookQuickModal({
           send_test: sendTest,
         }),
       })
-      toast(res.test_message, res.tested || !sendTest ? "check" : undefined)
+      if (sendTest && !res.tested) {
+        openAlert("测试推送未通过", res.test_message, [
+          { label: "我知道了", style: "primary" },
+        ])
+        return
+      }
+      toast(res.test_message, "check")
       onSaved()
     } catch (e) {
-      toast((e as Error).message)
+      openAlert("连接失败", (e as Error).message, [
+        { label: "知道了", style: "primary" },
+      ])
     } finally {
       setBusy(false)
     }
@@ -450,12 +458,14 @@ function FeishuWebhookQuickModal({
             label="飞书群自定义机器人 Webhook 地址"
             value={url}
             onChange={setUrl}
+            max={500}
             placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..."
           />
           <Field
             label="签名校验密钥 Secret（没勾签名校验可留空）"
             value={secret}
             onChange={setSecret}
+            max={256}
             placeholder="选填"
           />
           <TRow
@@ -542,7 +552,9 @@ function FeishuBitableQuickModal({
       )
       onSaved()
     } catch (e) {
-      toast((e as Error).message)
+      openAlert("连接多维表格失败", (e as Error).message, [
+        { label: "知道了", style: "primary" },
+      ])
     } finally {
       setBusy(false)
     }
@@ -575,18 +587,21 @@ function FeishuBitableQuickModal({
             label="① 飞书多维表格网址（直接粘贴浏览器链接）"
             value={bitableUrl}
             onChange={setBitableUrl}
+            max={500}
             placeholder="https://xxx.feishu.cn/base/Bascn...?table=tbl..."
           />
           <Field
             label="② 多维表格授权码（Personal Base Token）"
             value={pbt}
             onChange={setPbt}
+            max={256}
             placeholder="pt-...（多维表格右上角 ··· → 更多 → 授权码）"
           />
           <Field
             label="指定写入列名（选填，留空自动识别表格第一列文本列）"
             value={textField}
             onChange={setTextField}
+            max={80}
             placeholder="留空即可自动匹配，如：文本 / 内容"
           />
           <TRow
@@ -752,12 +767,14 @@ function SkillEditor({
                 label="飞书机器人 Webhook URL"
                 value={cfg.webhook_url ?? ""}
                 onChange={setC("webhook_url")}
+                max={500}
                 placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..."
               />
               <Field
                 label="签名校验密钥 Secret（选填）"
                 value={cfg.secret ?? ""}
                 onChange={setC("secret")}
+                max={256}
                 placeholder="飞书机器人开启签名校验时填写"
               />
               <Field
@@ -780,48 +797,56 @@ function SkillEditor({
                 label="操作模式（WRITE 写入 / READ 查询）"
                 value={cfg.mode ?? "WRITE"}
                 onChange={setC("mode")}
+                max={16}
                 placeholder="WRITE 或 READ"
               />
               <Field
                 label="飞书多维表格网址（粘贴含 /base/ 的链接可免填下方两个 ID）"
                 value={cfg.bitable_url ?? ""}
                 onChange={setC("bitable_url")}
+                max={500}
                 placeholder="https://xxx.feishu.cn/base/Bascn...?table=tbl..."
               />
               <Field
                 label="多维表格 App Token（粘贴上方网址可留空）"
                 value={cfg.app_token ?? ""}
                 onChange={setC("app_token")}
+                max={120}
                 placeholder="多维表格链接 /base/ 后面的那串字符"
               />
               <Field
                 label="数据表 Table ID（网址含 ?table=tbl... 可留空）"
                 value={cfg.table_id ?? ""}
                 onChange={setC("table_id")}
+                max={80}
                 placeholder="tbl 开头的表 ID"
               />
               <Field
                 label="写入的目标文本列名"
                 value={cfg.text_field ?? "内容"}
                 onChange={setC("text_field")}
+                max={80}
                 placeholder="默认自动匹配第一列文本列"
               />
               <Field
                 label="多维表格授权码 Personal Base Token（或填下方飞书自建应用）"
                 value={cfg.personal_base_token ?? ""}
                 onChange={setC("personal_base_token")}
+                max={256}
                 placeholder="在多维表格右上角 ··· → 更多 → 授权码获取"
               />
               <Field
                 label="飞书应用 App ID（选填）"
                 value={cfg.app_id ?? ""}
                 onChange={setC("app_id")}
+                max={120}
                 placeholder="cli_..."
               />
               <Field
                 label="飞书应用 App Secret（选填）"
                 value={cfg.app_secret ?? ""}
                 onChange={setC("app_secret")}
+                max={256}
                 placeholder="自建应用密钥"
               />
               {(cfg.mode ?? "WRITE").toUpperCase() === "WRITE" ? (
@@ -840,23 +865,27 @@ function SkillEditor({
                 label="请求方法（POST 或 GET）"
                 value={cfg.method ?? "POST"}
                 onChange={setC("method")}
+                max={10}
                 placeholder="POST"
               />
               <Field
                 label="接口地址 URL"
                 value={cfg.url ?? ""}
                 onChange={setC("url")}
+                max={500}
                 placeholder="https://api.example.com/query"
               />
               <Field
                 label="鉴权 Header 名（默认 Authorization）"
                 value={cfg.header_name ?? "Authorization"}
                 onChange={setC("header_name")}
+                max={64}
               />
               <Field
                 label="API Key / Bearer Token（选填）"
                 value={cfg.api_key ?? ""}
                 onChange={setC("api_key")}
+                max={256}
                 placeholder="服务端加密保存，前端自动脱敏"
               />
             </>

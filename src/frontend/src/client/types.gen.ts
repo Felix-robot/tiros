@@ -751,6 +751,10 @@ export type BriefLink = {
  */
 export type CanOfferBoard = {
     /**
+     * Summary
+     */
+    summary?: string | null;
+    /**
      * Projects
      */
     projects?: Array<OfferItem>;
@@ -2736,6 +2740,10 @@ export type DirectReplyPreview = {
  * 正在做什么.
  */
 export type DoingBoard = {
+    /**
+     * Summary
+     */
+    summary?: string | null;
     /**
      * Status
      */

@@ -17,9 +17,10 @@ CardsVisibility = Literal["PUBLIC", "PRIVATE"]
 InsightCategory = Literal["STYLE", "INTEREST"]
 InsightVisibility = Literal["PUBLIC", "PRIVATE", "CONTACTS"]
 
+BOARD_SUMMARY_MAX_CHARS = 300
 PROJECT_MAX_CHARS = 30
 ROLE_MAX_CHARS = 30
-HELP_NOTE_MAX_CHARS = 100
+HELP_NOTE_MAX_CHARS = 300
 OFFER_ITEMS_MAX = 5
 OFFER_ITEM_MAX_CHARS = 200
 TAGS_MAX = 10
@@ -37,12 +38,13 @@ def _clean(value: str | None) -> str | None:
 class DoingBoard(BaseModel):
     """正在做什么."""
 
+    summary: str | None = Field(default=None, max_length=BOARD_SUMMARY_MAX_CHARS)
     status: StartupStatus | None = None
     project: str | None = Field(default=None, max_length=PROJECT_MAX_CHARS)
     progress: ProjectProgress | None = None
     role: str | None = Field(default=None, max_length=ROLE_MAX_CHARS)
 
-    @field_validator("project", "role", mode="before")
+    @field_validator("summary", "project", "role", mode="before")
     @classmethod
     def _strip(cls, value: str | None) -> str | None:
         return _clean(value) if isinstance(value, str) or value is None else value
@@ -90,8 +92,9 @@ class OfferItem(BaseModel):
 
 
 class CanOfferBoard(BaseModel):
-    """我能提供什么帮助: each list holds at most 5 items."""
+    """我能提供什么帮助: primary free-form summary plus optional structured lists (<=5 items each)."""
 
+    summary: str | None = Field(default=None, max_length=BOARD_SUMMARY_MAX_CHARS)
     projects: list[OfferItem] = Field(default_factory=list, max_length=OFFER_ITEMS_MAX)
     competitions: list[OfferItem] = Field(
         default_factory=list, max_length=OFFER_ITEMS_MAX
@@ -100,6 +103,11 @@ class CanOfferBoard(BaseModel):
         default_factory=list, max_length=OFFER_ITEMS_MAX
     )
     works: list[OfferItem] = Field(default_factory=list, max_length=OFFER_ITEMS_MAX)
+
+    @field_validator("summary", mode="before")
+    @classmethod
+    def _strip(cls, value: str | None) -> str | None:
+        return _clean(value) if isinstance(value, str) or value is None else value
 
 
 class ProfileCards(BaseModel):
@@ -112,12 +120,14 @@ class ProfileCards(BaseModel):
         offer = self.can_offer
         return not any(
             [
+                doing.summary,
                 doing.status,
                 doing.project,
                 doing.progress,
                 doing.role,
                 self.help_wanted.options,
                 self.help_wanted.note,
+                offer.summary,
                 offer.projects,
                 offer.competitions,
                 offer.internships,

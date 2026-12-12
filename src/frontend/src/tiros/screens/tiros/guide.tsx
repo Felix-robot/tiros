@@ -6,7 +6,7 @@ import { authFetch } from "../../api/base"
 import { useMe, useMyProfile } from "../../api/me"
 import { Ico } from "../../core/icons"
 import { openPrompt } from "../../core/layers"
-import { useNav } from "../../core/nav"
+import { useNav, useNavState } from "../../core/nav"
 import { Coach, guideDone, markGuideDone, profileIncomplete } from "./coach"
 import { send } from "./runs"
 
@@ -22,6 +22,8 @@ export function useFirstRunGuide() {
   const nav = useNav()
   const me = useMe()
   const incomplete = useProfileIncomplete()
+  /* wait until no page is on top (e.g. the group a QR code opened); starts once the user is back on the root */
+  const onRoot = useNavState().stack.length === 0
   const local = !!me.id && guideDone(me.id)
   /* the account remembers it too, so a new device or a browser without storage doesn't replay it */
   const server = useQuery({
@@ -35,11 +37,17 @@ export function useFirstRunGuide() {
     },
   })
   useEffect(() => {
-    if (!me.id || incomplete === null || local || server.data === undefined)
+    if (
+      !me.id ||
+      incomplete === null ||
+      local ||
+      server.data === undefined ||
+      !onRoot
+    )
       return
     if (server.data) return void markGuideDone(me.id)
     Coach.start(nav, me.id, incomplete)
-  }, [nav, me.id, incomplete, local, server.data])
+  }, [nav, me.id, incomplete, local, server.data, onRoot])
 }
 
 /** 重新查看新手引导 (设置, 帮助中心) */
@@ -64,7 +72,8 @@ export async function promptAiCard(
     multiline: true,
     ok: "AI 生成名片",
     hint: "Tiro 会自动提炼一句话介绍、标签和供需三板块，确认后即刻生效。",
-    validate: (v) => (v.trim().length >= 6 ? null : "多写几个字，Tiro 才能帮你总结名片"),
+    validate: (v) =>
+      v.trim().length >= 6 ? null : "多写几个字，Tiro 才能帮你总结名片",
   })
   if (!paragraph?.trim()) return
   void send(qc, {

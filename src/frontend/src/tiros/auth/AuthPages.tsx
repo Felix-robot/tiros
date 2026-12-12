@@ -665,8 +665,8 @@ function EmailSignup() {
         </LgField>
         {needCode && sender.sent && !err ? (
           <p className="lg-note">
-            验证码已发到邮箱，30 分钟内有效。没收到？等 1–2
-            分钟，或看看垃圾箱（QQ 邮箱常被放进「垃圾箱」或「广告邮件」）
+            验证码已发到邮箱（发件人 Tiros），30 分钟内有效。没收到请先查「垃圾箱 /
+            广告邮件」；60 秒后点「重新发送」会自动切换备用发件通道。
           </p>
         ) : null}
         <p className="lg-err" role="alert">

@@ -27,10 +27,16 @@ def test_profile_avatar_image_visibility_and_purpose(
     previous_root = settings.MEDIA_ROOT
     settings.MEDIA_ROOT = str(tmp_path)
     try:
-        profile = client.put("/api/v1/profiles/me/public", headers=normal_user_token_headers,
+        # the shared normal user may already have a page from an earlier test: update it then
+        current = client.get("/api/v1/profiles/me/public", headers=normal_user_token_headers)
+        page = current.json() if current.status_code == 200 else None
+        put_headers = {**normal_user_token_headers,
+                       **({"If-Match": str(page["version"])} if page else {})}
+        profile = client.put("/api/v1/profiles/me/public", headers=put_headers,
                              json={"handle": "avatar" + uuid.uuid4().hex[:12],
                                    "display_name": "Avatar user", "visibility": "PUBLIC"})
         assert profile.status_code == 200, profile.text
+        v0 = profile.json()["version"]
         image = image_bytes()
         reserved = client.post("/api/v1/media/uploads", headers=normal_user_token_headers,
                                json={"purpose": "PROFILE_AVATAR", "filename": "avatar.png",
@@ -43,7 +49,7 @@ def test_profile_avatar_image_visibility_and_purpose(
                                    "Content-Type": "image/png"}, content=image).status_code == 204
         assert client.get(f"/api/v1/media/{media_id}", headers=superuser_token_headers).status_code == 404
         bound = client.post("/api/v1/profiles/me/public/media", headers={**normal_user_token_headers,
-                                                                            "If-Match": "1"},
+                                                                            "If-Match": str(v0)},
                             json={"role": "AVATAR", "media_id": media_id})
         assert bound.status_code == 200, bound.text
         public = client.get(f"/api/v1/profiles/{profile.json()['handle']}",
@@ -51,14 +57,14 @@ def test_profile_avatar_image_visibility_and_purpose(
         assert public.status_code == 200 and public.json()["avatar_media_id"] == media_id
         assert client.get(f"/api/v1/media/{media_id}", headers=superuser_token_headers).status_code == 200
         assert client.post("/api/v1/profiles/me/public/media", headers={**normal_user_token_headers,
-                                                                           "If-Match": "1"},
+                                                                           "If-Match": str(v0)},
                            json={"role": "COVER", "media_id": media_id}).status_code == 412
         assert client.post("/api/v1/profiles/me/public/media", headers={**normal_user_token_headers,
-                                                                           "If-Match": "2"},
+                                                                           "If-Match": str(v0 + 1)},
                            json={"role": "COVER", "media_id": media_id}).status_code == 404
         assert client.delete(f"/api/v1/media/{media_id}", headers=normal_user_token_headers).status_code == 409
         private = client.put("/api/v1/profiles/me/public", headers={**normal_user_token_headers,
-                                                                     "If-Match": "2"},
+                                                                     "If-Match": str(v0 + 1)},
                              json={"handle": profile.json()["handle"], "display_name": "Avatar user",
                                    "visibility": "PRIVATE"})
         assert private.status_code == 200

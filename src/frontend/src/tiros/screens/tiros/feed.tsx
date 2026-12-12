@@ -66,6 +66,7 @@ export function ProposalNote({ p }: { p: MemoryProposalPublic }) {
         ak.proposals,
         ak.memories,
         qk.myProfile,
+        ["tiros", "people"],
         ["person"],
       ])
         void qc.invalidateQueries({ queryKey })

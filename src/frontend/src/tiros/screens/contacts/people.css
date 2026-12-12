@@ -84,28 +84,35 @@
   display: flex;
   align-items: center;
   gap: var(--s3);
-  min-height: 52px;
-  padding: 10px 0;
+  min-height: 54px;
+  padding: 12px 0;
   text-align: left;
   color: var(--ink);
 }
 .pp-board + .pp-board {
   box-shadow: inset 0 0.5px 0 var(--line);
 }
+.pp-board-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .pp-board b {
-  flex: none;
   font-size: var(--t-body);
   font-weight: 700;
 }
 .pp-board small {
-  flex: 1;
-  min-width: 0;
-  text-align: right;
   font-size: var(--t-sub);
+  line-height: 1.45;
   color: var(--ink-2);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .pp-board small.dim {
   color: var(--muted);
@@ -129,6 +136,14 @@
   margin: var(--s3) 0 0;
   font-size: var(--t-body);
   line-height: var(--t-body-lh);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pp-note.pp-note-lead {
+  margin-top: 0;
+}
+.pp-gap-sm {
+  margin-top: var(--s3);
 }
 .row .tx b.pp-wrap,
 .pp-wrap {
@@ -181,6 +196,46 @@
 }
 
 /* 三板块 editor */
+.pp-ta-box {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  padding: 10px 12px;
+}
+.pp-ta {
+  width: 100%;
+  min-height: 76px;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+.pp-ta::placeholder {
+  color: var(--muted);
+}
+.pp-fold-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: var(--s2) 0 var(--s1);
+  padding: 6px 2px;
+  font-size: var(--t-cap);
+  color: var(--sub);
+}
+.pp-fold-ic {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: transform 0.16s ease;
+}
+.pp-fold-ic.open {
+  transform: rotate(90deg);
+}
 .pp-opts {
   padding: var(--s1) 0 var(--s1);
 }

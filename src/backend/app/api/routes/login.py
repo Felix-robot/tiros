@@ -27,6 +27,7 @@ from app.email_codes import (
     issue_code,
     mail_code,
     mail_reset_code,
+    recent_unconsumed_count,
 )
 from app.models import (
     EmailCodeRequest,
@@ -267,8 +268,10 @@ def request_email_code(
             },
         )
     row, code = issue_code(session, email, body.purpose)
+    recent = recent_unconsumed_count(session, email, body.purpose)
+    prefer_fallback = recent >= 2 and recent % 2 == 0
     if body.purpose == "signup":
-        if not mail_code(email, code, "signup"):
+        if not mail_code(email, code, "signup", prefer_fallback=prefer_fallback):
             session.delete(row)
             session.commit()
             raise HTTPException(
@@ -281,7 +284,13 @@ def request_email_code(
     elif user is not None and user.is_active:
         # Sent after the answer, so the reply looks and times the same for
         # unregistered addresses (whose code row is stored but never sent).
-        background.add_task(mail_reset_code, row.id, user.email, code)
+        background.add_task(
+            mail_reset_code,
+            row.id,
+            user.email,
+            code,
+            prefer_fallback=prefer_fallback,
+        )
     return EmailCodeSent(
         message="验证码已发送，请查收邮件",
         resend_after=RESEND_SECONDS,

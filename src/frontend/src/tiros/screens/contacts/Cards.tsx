@@ -52,10 +52,12 @@ const PROGRESS: NonNullable<DoingBoard["progress"]>[] = [
 type HelpOpt = NonNullable<HelpWantedBoard["options"]>[number]
 const HELP: HelpOpt[] = ["找合伙人", "招募成员", "找用户", "求建议", "求资源"]
 const MAX_ITEMS = 5
+const SUMMARY_MAX = 300
 
 interface Draft {
   doing: DoingBoard
   help: HelpWantedBoard
+  offerSummary: string
   offer: Record<OfferKey, OfferItem[]>
   visibility: "PUBLIC" | "PRIVATE"
 }
@@ -71,12 +73,14 @@ function toDraft(
   const offer = pick<CanOfferBoard>(c?.can_offer, prefill?.can_offer)
   return {
     doing: {
+      summary: doing.summary ?? "",
       status: doing.status ?? null,
       project: doing.project ?? "",
       progress: doing.progress ?? null,
       role: doing.role ?? "",
     },
     help: { options: [...(help.options ?? [])], note: help.note ?? "" },
+    offerSummary: offer.summary ?? "",
     offer: {
       projects: [...(offer.projects ?? [])],
       competitions: [...(offer.competitions ?? [])],
@@ -99,6 +103,8 @@ export function CardsScreen({ r }: { r: Route }) {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [base, setBase] = useState("")
   const [saving, setSaving] = useState(false)
+  const [showDoingMore, setShowDoingMore] = useState(false)
+  const [showOfferMore, setShowOfferMore] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -106,6 +112,14 @@ export function CardsScreen({ r }: { r: Route }) {
     const d = toDraft(cards.data, prefill)
     setDraft(d)
     setBase(JSON.stringify(toDraft(cards.data)))
+    if (
+      d.doing.status ||
+      d.doing.project ||
+      d.doing.progress ||
+      d.doing.role
+    )
+      setShowDoingMore(true)
+    if (OFFER_LISTS.some(([k]) => d.offer[k].length > 0)) setShowOfferMore(true)
   }, [cards.data, draft, prefill])
 
   const board = typeof r.p?.board === "string" ? r.p.board : null
@@ -167,6 +181,7 @@ export function CardsScreen({ r }: { r: Route }) {
           throwOnError: true,
           body: {
             doing: {
+              summary: d.doing.summary?.trim() || null,
               status: d.doing.status ?? null,
               project: d.doing.project?.trim() || null,
               progress: d.doing.progress ?? null,
@@ -176,7 +191,10 @@ export function CardsScreen({ r }: { r: Route }) {
               options: d.help.options ?? [],
               note: d.help.note?.trim() || null,
             },
-            can_offer: d.offer,
+            can_offer: {
+              summary: d.offerSummary.trim() || null,
+              ...d.offer,
+            },
             visibility,
           },
         })
@@ -290,58 +308,107 @@ export function CardsScreen({ r }: { r: Route }) {
         ) : null}
         <div className="cap" id="pc-doing">
           在做什么
+          <span className="cap-r">
+            {(d.doing.summary ?? "").length}/{SUMMARY_MAX}
+          </span>
         </div>
-        <div className="glist">
-          <NRow
-            t="创业状态"
-            val={d.doing.status ?? "未选择"}
-            onClick={async () => {
-              const v = await pickOne("创业状态", STATUS, d.doing.status)
-              if (v !== undefined)
-                set((x) => ({ ...x, doing: { ...x.doing, status: v } }))
-            }}
-          />
-          <NRow
-            t="当前项目"
-            val={d.doing.project || "未填写"}
-            onClick={async () => {
-              const v = await text(
-                "当前项目",
-                d.doing.project ?? "",
-                30,
-                "项目名称，30 字以内",
-              )
-              if (v !== null)
-                set((x) => ({ ...x, doing: { ...x.doing, project: v } }))
-            }}
-          />
-          <NRow
-            t="项目进度"
-            val={d.doing.progress ?? "未选择"}
-            onClick={async () => {
-              const v = await pickOne("项目进度", PROGRESS, d.doing.progress)
-              if (v !== undefined)
-                set((x) => ({ ...x, doing: { ...x.doing, progress: v } }))
-            }}
-          />
-          <NRow
-            t="我的角色"
-            val={d.doing.role || "未填写"}
-            onClick={async () => {
-              const v = await text(
-                "我的角色",
-                d.doing.role ?? "",
-                30,
-                "如 产品、前端、设计",
-              )
-              if (v !== null)
-                set((x) => ({ ...x, doing: { ...x.doing, role: v } }))
+        <div className="pp-ta-box">
+          <textarea
+            className="pp-ta"
+            rows={3}
+            maxLength={SUMMARY_MAX}
+            value={d.doing.summary ?? ""}
+            placeholder="用几句话自然描述你现在在做什么、擅长什么方向或经历…"
+            onChange={(e) => {
+              const v = e.target.value
+              set((x) => ({ ...x, doing: { ...x.doing, summary: v } }))
             }}
           />
         </div>
+        <button
+          type="button"
+          className="pp-fold-btn press"
+          onClick={() => setShowDoingMore((v) => !v)}
+        >
+          <span>
+            {showDoingMore
+              ? "收起项目阶段与角色（选填）"
+              : "补充项目阶段与角色（选填）"}
+          </span>
+          <Ico n="chev" c={`pp-fold-ic ${showDoingMore ? "open" : ""}`} />
+        </button>
+        {showDoingMore ? (
+          <div className="glist">
+            <NRow
+              t="创业状态"
+              val={d.doing.status ?? "未选择"}
+              onClick={async () => {
+                const v = await pickOne("创业状态", STATUS, d.doing.status)
+                if (v !== undefined)
+                  set((x) => ({ ...x, doing: { ...x.doing, status: v } }))
+              }}
+            />
+            <NRow
+              t="当前项目"
+              val={d.doing.project || "未填写"}
+              onClick={async () => {
+                const v = await text(
+                  "当前项目",
+                  d.doing.project ?? "",
+                  30,
+                  "项目名称，30 字以内",
+                )
+                if (v !== null)
+                  set((x) => ({ ...x, doing: { ...x.doing, project: v } }))
+              }}
+            />
+            <NRow
+              t="项目进度"
+              val={d.doing.progress ?? "未选择"}
+              onClick={async () => {
+                const v = await pickOne("项目进度", PROGRESS, d.doing.progress)
+                if (v !== undefined)
+                  set((x) => ({ ...x, doing: { ...x.doing, progress: v } }))
+              }}
+            />
+            <NRow
+              t="我的角色"
+              val={d.doing.role || "未填写"}
+              onClick={async () => {
+                const v = await text(
+                  "我的角色",
+                  d.doing.role ?? "",
+                  30,
+                  "如 产品、前端、设计",
+                )
+                if (v !== null)
+                  set((x) => ({ ...x, doing: { ...x.doing, role: v } }))
+              }}
+            />
+          </div>
+        ) : null}
 
         <div className="cap" id="pc-help">
-          希望获得什么帮助<span className="cap-r">可多选</span>
+          希望获得什么帮助
+          <span className="cap-r">
+            {(d.help.note ?? "").length}/{SUMMARY_MAX}
+          </span>
+        </div>
+        <div className="pp-ta-box">
+          <textarea
+            className="pp-ta"
+            rows={3}
+            maxLength={SUMMARY_MAX}
+            value={d.help.note ?? ""}
+            placeholder="说说你最近在找什么人、什么资源或需要什么帮助…"
+            onChange={(e) => {
+              const v = e.target.value
+              set((x) => ({ ...x, help: { ...x.help, note: v } }))
+            }}
+          />
+        </div>
+        <div className="cap pp-subcap">
+          快捷标签（选填）<span className="cap-r">可多选</span>
         </div>
         <div className="tags pp-opts">
           {HELP.map((o) => {
@@ -373,85 +440,97 @@ export function CardsScreen({ r }: { r: Route }) {
             )
           })}
         </div>
-        <div className="glist pp-gap">
-          <NRow
-            t="补充说明"
-            val={d.help.note ? "" : "未填写"}
-            sub={d.help.note || undefined}
-            onClick={async () => {
-              const v = await text(
-                "补充说明",
-                d.help.note ?? "",
-                100,
-                "想找什么样的人、需要什么支持（100 字以内）",
-                true,
-              )
-              if (v !== null)
-                set((x) => ({ ...x, help: { ...x.help, note: v } }))
-            }}
-          />
-        </div>
 
         <div className="cap" id="pc-offer">
           我能提供什么帮助
+          <span className="cap-r">
+            {d.offerSummary.length}/{SUMMARY_MAX}
+          </span>
         </div>
-        {OFFER_LISTS.map(([k, short, label]) => {
-          const xs = d.offer[k]
-          return (
-            <div key={k} className="pp-offer">
-              <div className="cap pp-subcap">
-                {label}
-                <span className="cap-r">
-                  {xs.length}/{MAX_ITEMS}
-                </span>
-              </div>
-              <div className="glist tags-edit">
-                {xs.map((it, i) => (
-                  <div className="row" key={`${k}${i}`}>
-                    <button
-                      type="button"
-                      className="tx pp-tx"
-                      onClick={() => void addItem(k, short, i)}
-                    >
-                      <b className="pp-wrap">{it.text}</b>
-                      {it.url ? (
-                        <small className="mono-s">{it.url}</small>
-                      ) : null}
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-btn rm"
-                      aria-label={`移除 ${it.text}`}
-                      onClick={() =>
-                        set((x) => ({
-                          ...x,
-                          offer: {
-                            ...x.offer,
-                            [k]: x.offer[k].filter((_, j) => j !== i),
-                          },
-                        }))
-                      }
-                    >
-                      <Ico n="minus" />
-                    </button>
-                  </div>
-                ))}
-                {xs.length < MAX_ITEMS ? (
-                  <button
-                    type="button"
-                    className="row press add"
-                    onClick={() => void addItem(k, short)}
-                  >
-                    <span className="tx">
-                      <b>添加{short}</b>
+        <div className="pp-ta-box">
+          <textarea
+            className="pp-ta"
+            rows={3}
+            maxLength={SUMMARY_MAX}
+            value={d.offerSummary}
+            placeholder="说说你能给社群里的大家提供什么帮助、经验、能力或资源…"
+            onChange={(e) => {
+              const v = e.target.value
+              set((x) => ({ ...x, offerSummary: v }))
+            }}
+          />
+        </div>
+        <button
+          type="button"
+          className="pp-fold-btn press"
+          onClick={() => setShowOfferMore((v) => !v)}
+        >
+          <span>
+            {showOfferMore
+              ? "收起过往项目 / 作品链接（选填）"
+              : "补充过往项目 / 作品链接（选填）"}
+          </span>
+          <Ico n="chev" c={`pp-fold-ic ${showOfferMore ? "open" : ""}`} />
+        </button>
+        {showOfferMore
+          ? OFFER_LISTS.map(([k, short, label]) => {
+              const xs = d.offer[k]
+              return (
+                <div key={k} className="pp-offer">
+                  <div className="cap pp-subcap">
+                    {label}
+                    <span className="cap-r">
+                      {xs.length}/{MAX_ITEMS}
                     </span>
-                    <Ico n="plus" c="chev" />
-                  </button>
-                ) : null}
-              </div>
-            </div>
-          )
-        })}
+                  </div>
+                  <div className="glist tags-edit">
+                    {xs.map((it, i) => (
+                      <div className="row" key={`${k}${i}`}>
+                        <button
+                          type="button"
+                          className="tx pp-tx"
+                          onClick={() => void addItem(k, short, i)}
+                        >
+                          <b className="pp-wrap">{it.text}</b>
+                          {it.url ? (
+                            <small className="mono-s">{it.url}</small>
+                          ) : null}
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn rm"
+                          aria-label={`移除 ${it.text}`}
+                          onClick={() =>
+                            set((x) => ({
+                              ...x,
+                              offer: {
+                                ...x.offer,
+                                [k]: x.offer[k].filter((_, j) => j !== i),
+                              },
+                            }))
+                          }
+                        >
+                          <Ico n="minus" />
+                        </button>
+                      </div>
+                    ))}
+                    {xs.length < MAX_ITEMS ? (
+                      <button
+                        type="button"
+                        className="row press add"
+                        onClick={() => void addItem(k, short)}
+                      >
+                        <span className="tx">
+                          <b>添加{short}</b>
+                        </span>
+                        <Ico n="plus" c="chev" />
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              )
+            })
+          : null}
 
         <div className="glist pp-gap">
           <TRow

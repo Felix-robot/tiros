@@ -111,14 +111,15 @@ def test_member_with_expired_code_is_told_already_in(
     assert again.status_code == 200, again.text
     assert again.json()["status"] == "ALREADY_MEMBER"
 
+    # group codes are permanent (3f9ddf2): an old expiry date doesn't lock anyone out
     _, stranger_headers = authenticated_user(client, db)
     assert (
         client.get(
             f"{API}/invite-codes/{code}/preview", headers=stranger_headers
         ).status_code
-        == 404
+        == 200
     )
-    assert join(client, stranger_headers, code).status_code == 404
+    assert join(client, stranger_headers, code).status_code == 200
 
 
 def test_stalled_run_is_closed_and_slot_freed(client: TestClient, db: Session) -> None:

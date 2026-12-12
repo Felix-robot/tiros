@@ -78,10 +78,10 @@ def _blocked_with(session: Session, user_id: uuid.UUID) -> set[uuid.UUID]:
     return {b if a == user_id else a for a, b in rows}
 
 
-def _eligible(viewer_id: uuid.UUID, blocked: set[uuid.UUID]) -> list[Any]:
-    """Conditions on CommunityMembership/User for someone whose receipt counts
-    toward ``CommunityMessage``: an active member other than the viewer, who
-    joined by the time it was sent, shares receipts, and isn't blocked."""
+def _eligible_membership(viewer_id: uuid.UUID, blocked: set[uuid.UUID]) -> list[Any]:
+    """Conditions on CommunityMembership for someone whose receipt counts toward
+    ``CommunityMessage``: an active member other than the viewer, who joined by
+    the time it was sent and isn't blocked."""
 
     conds = [
         CommunityMembership.community_id == CommunityMessage.community_id,
@@ -91,12 +91,21 @@ def _eligible(viewer_id: uuid.UUID, blocked: set[uuid.UUID]) -> list[Any]:
             col(CommunityMembership.joined_at).is_(None),
             col(CommunityMembership.joined_at) <= CommunityMessage.created_at,
         ),
-        col(User.read_receipts).is_(True),
-        col(User.deactivated_at).is_(None),
     ]
     if blocked:
         conds.append(col(CommunityMembership.user_id).not_in(blocked))
     return conds
+
+
+def _eligible_user() -> list[Any]:
+    """User-side join conditions (kept on the User JOIN so PostgreSQL never sees
+    a ``user`` reference before ``JOIN "user"``)."""
+
+    return [
+        col(User.id) == CommunityMembership.user_id,
+        col(User.read_receipts).is_(True),
+        col(User.deactivated_at).is_(None),
+    ]
 
 
 def _counts(
@@ -107,8 +116,8 @@ def _counts(
 ) -> dict[uuid.UUID, tuple[int, int]]:
     base = (
         select(CommunityMessage.id, func.count())
-        .join(CommunityMembership, and_(*_eligible(viewer_id, blocked)))
-        .join(User, col(User.id) == CommunityMembership.user_id)
+        .join(CommunityMembership, and_(*_eligible_membership(viewer_id, blocked)))
+        .join(User, and_(*_eligible_user()))
         .where(col(CommunityMessage.id).in_(message_ids))
     )
     totals = dict(session.exec(base.group_by(col(CommunityMessage.id))).all())
@@ -170,8 +179,8 @@ def group_message_readers(
     rows = session.exec(
         select(CommunityMembership.user_id, MessageReadCursor.last_read_seq)
         .select_from(CommunityMessage)
-        .join(CommunityMembership, and_(*_eligible(viewer_id, blocked)))
-        .join(User, col(User.id) == CommunityMembership.user_id)
+        .join(CommunityMembership, and_(*_eligible_membership(viewer_id, blocked)))
+        .join(User, and_(*_eligible_user()))
         .outerjoin(
             MessageReadCursor,
             and_(

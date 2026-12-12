@@ -518,3 +518,8 @@ def test_privacy_filters_hold_with_model_terms(
         {"who": "会刺绣的同学", "terms": [term, "刺绣"], "too_vague": False},
     )
     check_only_visible_people(client, db, term)
+
+
+def test_group_words_and_tiro_mention_are_not_search_terms() -> None:
+    assert search_terms("@Tiro 群里谁会做小程序？") == ["小程序"]
+    assert search_terms("群友里有没有做设计的") == ["设计"]

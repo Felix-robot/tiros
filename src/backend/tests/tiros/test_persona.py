@@ -114,10 +114,12 @@ def test_cards_round_trip_visibility_switch_and_versions(
 def test_card_limits_are_explicit_errors(client: TestClient, db: Session) -> None:
     _, headers = authenticated_user(client, db)
     too_long_project = {**FULL_CARDS, "doing": {"project": "长" * 31}}
+    too_long_doing_summary = {**FULL_CARDS, "doing": {"summary": "做" * 301}}
     too_long_note = {
         **FULL_CARDS,
-        "help_wanted": {"options": [], "note": "字" * 101},
+        "help_wanted": {"options": [], "note": "字" * 301},
     }
+    too_long_offer_summary = {**FULL_CARDS, "can_offer": {"summary": "帮" * 301}}
     too_many = {
         **FULL_CARDS,
         "can_offer": {"projects": [{"text": f"p{i}"} for i in range(6)]},
@@ -130,7 +132,9 @@ def test_card_limits_are_explicit_errors(client: TestClient, db: Session) -> Non
     }
     for payload in (
         too_long_project,
+        too_long_doing_summary,
         too_long_note,
+        too_long_offer_summary,
         too_many,
         bad_option,
         bad_status,
@@ -244,3 +248,28 @@ def test_unknown_user_page_is_404(client: TestClient, db: Session) -> None:
     _, headers = authenticated_user(client, db)
     response = client.get(f"{API}/users/{uuid.uuid4()}/page", headers=headers)
     assert response.status_code == 404
+
+
+def test_descriptive_three_boards_only_round_trip(
+    client: TestClient, db: Session
+) -> None:
+    owner, owner_headers = authenticated_user(client, db)
+    _, viewer_headers = authenticated_user(client, db)
+    payload = {
+        "doing": {"summary": "在做 AI 原生社群产品，擅长全栈和产品设计。"},
+        "help_wanted": {"note": "寻找对社群增长和商业化有经验的伙伴聊聊。"},
+        "can_offer": {"summary": "可以帮大家看 MVP 架构，也可以对接高校创业社群资源。"},
+        "visibility": "PUBLIC",
+    }
+    saved = put_cards(client, owner_headers, payload)
+    assert saved.status_code == 200, saved.text
+    body = saved.json()
+    assert body["is_empty"] is False
+    assert body["doing"]["summary"] == payload["doing"]["summary"]
+    assert body["help_wanted"]["note"] == payload["help_wanted"]["note"]
+    assert body["can_offer"]["summary"] == payload["can_offer"]["summary"]
+
+    view = page(client, viewer_headers, owner.id)
+    assert view["cards"]["doing"]["summary"] == payload["doing"]["summary"]
+    assert view["cards"]["can_offer"]["summary"] == payload["can_offer"]["summary"]
+    assert view["empty_hint"] is None

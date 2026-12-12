@@ -294,10 +294,12 @@ function Boards({
             className="press pp-board"
             onClick={() => onOpen(b)}
           >
-            <b>{t}</b>
-            <small className={s ? "" : "dim"}>
-              {s || (own ? (empty ? "还没有填写" : "去填写") : "未填写")}
-            </small>
+            <span className="pp-board-main">
+              <b>{t}</b>
+              <small className={s ? "" : "dim"}>
+                {s || (own ? (empty ? "还没有填写" : "去填写") : "未填写")}
+              </small>
+            </span>
             <Ico n="chev" c="pp-chev" />
           </button>
         )
@@ -317,48 +319,59 @@ function BoardDetail({
 }) {
   if (board === "doing") {
     const d = cards?.doing
-    const rows: [string, string | null | undefined][] = [
-      ["创业状态", d?.status],
-      ["当前项目", d?.project],
-      ["项目进度", d?.progress],
-      ["我的角色", d?.role],
-    ]
+    const rows: [string, string][] = (
+      [
+        ["创业状态", d?.status],
+        ["当前项目", d?.project],
+        ["项目进度", d?.progress],
+        ["我的角色", d?.role],
+      ] as [string, string | null | undefined][]
+    ).filter((r): r is [string, string] => !!r[1])
+    if (!d?.summary && !rows.length)
+      return <p className="foot pp-sheet">未填写</p>
     return (
-      <div className="glist">
-        {rows.map(([k, v]) => (
-          <div className="row" key={k}>
-            <span className="tx">
-              <b>{k}</b>
-            </span>
-            <span className="val">{v || "未填写"}</span>
+      <div className="pp-sheet">
+        {d?.summary ? <p className="pp-note pp-note-lead">{d.summary}</p> : null}
+        {rows.length ? (
+          <div className="glist pp-gap">
+            {rows.map(([k, v]) => (
+              <div className="row" key={k}>
+                <span className="tx">
+                  <b>{k}</b>
+                </span>
+                <span className="val">{v}</span>
+              </div>
+            ))}
           </div>
-        ))}
+        ) : null}
       </div>
     )
   }
   if (board === "help") {
     const h = cards?.help_wanted
+    if (!h?.note && !h?.options?.length)
+      return <p className="foot pp-sheet">未填写</p>
     return (
       <div className="pp-sheet">
+        {h?.note ? <p className="pp-note pp-note-lead">{h.note}</p> : null}
         {h?.options?.length ? (
-          <div className="ph-tags">
+          <div className="ph-tags pp-gap-sm">
             {h.options.map((o) => (
               <span key={o} className="ptag">
                 {o}
               </span>
             ))}
           </div>
-        ) : (
-          <p className="foot">没有选择</p>
-        )}
-        {h?.note ? <p className="pp-note">{h.note}</p> : null}
+        ) : null}
       </div>
     )
   }
+  const summary = cards?.can_offer?.summary
   const lists = OFFER_LISTS.filter(([k]) => cards?.can_offer?.[k]?.length)
-  if (!lists.length) return <p className="foot pp-sheet">未填写</p>
+  if (!summary && !lists.length) return <p className="foot pp-sheet">未填写</p>
   return (
-    <>
+    <div className="pp-sheet">
+      {summary ? <p className="pp-note pp-note-lead">{summary}</p> : null}
       {lists.map(([k, , label]) => (
         <div key={k}>
           <div className="cap">{label}</div>
@@ -388,7 +401,7 @@ function BoardDetail({
           </div>
         </div>
       ))}
-    </>
+    </div>
   )
 }
 

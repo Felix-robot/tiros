@@ -101,6 +101,11 @@ const phone = () => document.querySelector<HTMLElement>(".phone")
 
 class CoachCtl {
   st: "idle" | "entering" | "focus" | "moving" | "leaving" = "idle"
+  /* a link opened before sign-in (group QR, shared post) is about to push its page: don't start under it */
+  private holdUntil = 0
+  hold(ms: number) {
+    this.holdUntil = performance.now() + ms
+  }
   i = 0
   el: HTMLDivElement | null = null
   hole!: HTMLDivElement
@@ -167,6 +172,7 @@ class CoachCtl {
     const nav = this.nav
     return (
       !!nav &&
+      performance.now() >= this.holdUntil &&
       nav.tab === "tiros" &&
       !nav.stack.length &&
       !nav.busy &&

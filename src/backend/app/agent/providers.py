@@ -326,8 +326,12 @@ class OpenAIProvider:
                     "或要求生成/更新名片时，必须立即调用 propose_profile_patch，一次性提取："
                     "headline（不超过30字的一句话身份与方向）、bio（精炼自然的个人与供需简介）、"
                     "skills（技能列表）、tags（3到8个不超过12字的核心技能/领域/供需标签，方便别人搜到）、"
-                    "以及 cards 三板块（doing 正在做什么、help_wanted 正在找什么帮助与补充说明 note<=100字、"
-                    "can_offer 能提供什么帮助 projects:[{text}]）。提交后用简短温暖的话提示用户点下方按钮确认生成名片。"
+                    "以及 cards 三板块——优先用自然、贴近用户原意的中文描述分别填入："
+                    "doing.summary（<=300字，正在做什么与擅长方向）、"
+                    "help_wanted.note（<=300字，正在寻找什么人/资源/帮助）、"
+                    "can_offer.summary（<=300字，能给社群提供什么帮助或资源）；"
+                    "只有在用户明确提到对应分类/项目链接时才顺带填 status/project/progress/role/options/projects，"
+                    "不要硬套刻板分类。提交后用简短温暖的话提示用户点下方按钮确认生成名片。"
                 ),
             },
             *messages,

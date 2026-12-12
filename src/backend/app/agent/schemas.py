@@ -297,11 +297,14 @@ class ProfilePatchArgs(BaseModel):
     cards: dict[str, Any] | None = Field(
         default=None,
         description=(
-            "个人主页三板块预填（只在用户确认保存后生效）："
-            "doing{status: 探索方向|寻找想法|组建团队|已有项目, project<=30字, "
-            "progress: 想法|验证中|开发中|已上线, role}；"
-            "help_wanted{options: [找合伙人|招募成员|找用户|求建议|求资源], note<=100字}；"
-            "can_offer{projects|competitions|internships|works: [{text, url?}] 各<=5条}"
+            "个人主页三板块预填（以自然语言描述为主，只在用户确认保存后生效）："
+            "doing{summary<=300字（自然描述正在做什么、擅长什么方向或经历）; "
+            "可选补充 status: 探索方向|寻找想法|组建团队|已有项目, project<=30字, "
+            "progress: 想法|验证中|开发中|已上线, role<=30字}；"
+            "help_wanted{note<=300字（自然描述最近在找什么人、资源或帮助）; "
+            "可选快捷标签 options: [找合伙人|招募成员|找用户|求建议|求资源]}；"
+            "can_offer{summary<=300字（自然描述能给别人提供什么帮助、经验或资源）; "
+            "可选补充 projects|competitions|internships|works: [{text, url?}] 各<=5条}"
         ),
     )
     tags: list[str] | None = Field(

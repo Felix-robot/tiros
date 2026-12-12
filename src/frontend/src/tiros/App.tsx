@@ -44,6 +44,7 @@ import { applyTheme } from "./core/theme"
 import "./screens"
 import { useNotifUnread } from "./api/notifs"
 import { useMsgsUnread } from "./screens/msgs/rows"
+import { Coach } from "./screens/tiros/coach"
 
 /** the on-screen keyboard: docks ride above it, the tab bar steps aside */
 function kbSync(phone: HTMLElement) {
@@ -169,7 +170,10 @@ function usePendingLinks() {
         : profile
           ? { n: "person", id: profile }
           : null
-    if (r) window.setTimeout(() => void nav.push(r), 300)
+    if (r) {
+      Coach.hold(2500)
+      window.setTimeout(() => void nav.push(r), 300)
+    }
   }, [nav])
 }
 

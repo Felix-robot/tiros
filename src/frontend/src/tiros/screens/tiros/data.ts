@@ -234,12 +234,13 @@ const str = (v: unknown): string => {
     if (typeof o.text === "string") return str(o.text)
     const parts: string[] = []
     for (const k of [
+      "summary",
+      "note",
       "project",
       "role",
       "status",
       "progress",
       "options",
-      "note",
       "projects",
       "competitions",
       "internships",

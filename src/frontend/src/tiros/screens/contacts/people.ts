@@ -113,9 +113,11 @@ const FIELD_TEXT: [RegExp, string][] = [
   [/^display_name$/, "名字需要 1–80 个字"],
   [/^bio$/, "简介最多 1000 个字"],
   [/^institution$/, "学校 / 机构最多 120 个字"],
+  [/^doing\.summary$/, "「在做什么」描述最多 300 个字"],
   [/^doing\.project$/, "当前项目最多 30 个字"],
   [/^doing\.role$/, "我的角色最多 30 个字"],
-  [/^help_wanted\.note$/, "补充说明最多 100 个字"],
+  [/^help_wanted\.note$/, "「希望获得什么帮助」描述最多 300 个字"],
+  [/^can_offer\.summary$/, "「我能提供什么帮助」描述最多 300 个字"],
   [/^can_offer\.\w+\.\d+\.url$/, "链接需以 http:// 或 https:// 开头"],
   [/^can_offer\.\w+\.\d+/, "每条最多 200 个字"],
   [/^can_offer\.\w+$/, "每组最多 5 条"],
@@ -670,27 +672,31 @@ export const OFFER_LISTS: [OfferKey, string, string][] = [
   ["internships", "实习", "实习经历"],
   ["works", "作品", "作品链接"],
 ]
-/** one line per board, as on the profile tiles: 「已有项目 · 开发中」「找合伙人、求建议」「项目 3 · 比赛 1」 */
+/** one line per board, prioritizing the natural-language description over rigid tags */
 export function boardSummary(
   c: ProfileCards | null | undefined,
   b: BoardId,
 ): string {
   if (b === "doing")
     return (
-      [c?.doing?.status, c?.doing?.progress].filter(Boolean).join(" · ") ||
-      (c?.doing?.project ?? "")
+      c?.doing?.summary ||
+      [c?.doing?.project, c?.doing?.role, c?.doing?.status, c?.doing?.progress]
+        .filter(Boolean)
+        .join(" · ")
     )
   if (b === "help")
     return (
-      (c?.help_wanted?.options ?? []).join("、") ||
-      (c?.help_wanted?.note ? "见补充说明" : "")
+      c?.help_wanted?.note || (c?.help_wanted?.options ?? []).join("、")
     )
-  return OFFER_LISTS.map(([k, short]) => {
-    const n = c?.can_offer?.[k]?.length ?? 0
-    return n ? `${short} ${n}` : ""
-  })
-    .filter(Boolean)
-    .join(" · ")
+  return (
+    c?.can_offer?.summary ||
+    OFFER_LISTS.map(([k, short]) => {
+      const n = c?.can_offer?.[k]?.length ?? 0
+      return n ? `${short} ${n}` : ""
+    })
+      .filter(Boolean)
+      .join(" · ")
+  )
 }
 export const cardsEmpty = (c: ProfileCards | null | undefined) =>
   BOARDS.every(([b]) => !boardSummary(c, b))

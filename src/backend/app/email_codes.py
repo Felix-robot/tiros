@@ -171,21 +171,22 @@ def code_email(code: str, purpose: Purpose) -> tuple[str, str, str]:
     return subject, html, text
 
 
-def mail_code(email_to: str, code: str, purpose: Purpose) -> bool:
-    """Send the code; False (logged) when the SMTP server did not take it."""
+def recent_unconsumed_count(session: Session, email: str, purpose: Purpose) -> int:
+    """Count unexpired, unconsumed codes sent to this address within CODE_TTL."""
+    now = _now()
+    rows = session.exec(
+        select(EmailCode)
+        .where(EmailCode.email == normalize_email(email))
+        .where(EmailCode.purpose == purpose)
+        .where(col(EmailCode.consumed_at).is_(None))
+        .where(EmailCode.expires_at > now)
+    ).all()
+    return len(rows)
 
-    subject, html, text = code_email(code, purpose)
-    if tencent_ses.enabled():
-        try:
-            tencent_ses.send_code(
-                email_to, subject, {"code": code, "action": ACTIONS[purpose]}
-            )
-            logger.info("send email result: tencent ses accepted")
-            return True
-        except Exception:
-            logger.exception(
-                "Tencent SES failed, falling back", extra={"purpose": purpose}
-            )
+
+def _send_via_default_transport(
+    email_to: str, subject: str, html: str, text: str, purpose: Purpose
+) -> bool:
     try:
         response = send_email(
             email_to=email_to, subject=subject, html_content=html, text_content=text
@@ -203,12 +204,57 @@ def mail_code(email_to: str, code: str, purpose: Purpose) -> bool:
     return True
 
 
-def mail_reset_code(row_id: uuid.UUID, email_to: str, code: str) -> None:
+def _send_via_tencent_ses(
+    email_to: str, subject: str, code: str, purpose: Purpose
+) -> bool:
+    if not tencent_ses.enabled():
+        return False
+    try:
+        tencent_ses.send_code(
+            email_to, subject, {"code": code, "action": ACTIONS[purpose]}
+        )
+        logger.info("send email result: tencent ses accepted")
+        return True
+    except Exception:
+        logger.exception(
+            "Tencent SES failed, falling back", extra={"purpose": purpose}
+        )
+        return False
+
+
+def mail_code(
+    email_to: str, code: str, purpose: Purpose, *, prefer_fallback: bool = False
+) -> bool:
+    """Send the code; False (logged) when no transport accepted it.
+
+    On first send, prefers Tencent Cloud SES (fast for mainland mailboxes) with
+    fallback to the configured default transport (Gmail API / SMTP). On resend
+    (``prefer_fallback=True``), switches to the default transport first so an
+    address whose spam filter quarantined the primary sending domain receives
+    the code from an alternate domain/IP.
+    """
+
+    subject, html, text = code_email(code, purpose)
+    if prefer_fallback and settings.emails_enabled:
+        if _send_via_default_transport(email_to, subject, html, text, purpose):
+            logger.info("send email result: fallback transport accepted (resend)")
+            return True
+        if _send_via_tencent_ses(email_to, subject, code, purpose):
+            return True
+        return False
+    if _send_via_tencent_ses(email_to, subject, code, purpose):
+        return True
+    return _send_via_default_transport(email_to, subject, html, text, purpose)
+
+
+def mail_reset_code(
+    row_id: uuid.UUID, email_to: str, code: str, *, prefer_fallback: bool = False
+) -> None:
     """Background send for password reset (the reply never waits on it, so
     it reads the same for unregistered addresses). A failed send deletes
     the code, so the resend wait does not hold the user back."""
 
-    if mail_code(email_to, code, "reset"):
+    if mail_code(email_to, code, "reset", prefer_fallback=prefer_fallback):
         return
     with Session(engine) as session:
         row = session.get(EmailCode, row_id)

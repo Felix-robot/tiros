@@ -72,7 +72,8 @@ _FILLER_WORDS = {
     "搭子", "搭档", "大佬", "成员", "队员", "合伙人", "高手", "帮手", "人才",
     "协作者", "合作者", "吗", "呢", "啊", "吧", "呀", "嘛", "哦", "组队",
     "凑队", "参加", "和", "或", "跟", "及", "与", "或者", "以及", "把", "需求",
-    "发出去", "发布", "平台上", "这里", "附近", "身边",
+    "发出去", "发布", "平台上", "这里", "附近", "身边", "群里", "群内", "群中",
+    "群友", "这个群", "本群",
 }  # fmt: skip
 _FILLERS = sorted(_FILLER_WORDS, key=len, reverse=True)
 _FILLER_RE = re.compile("|".join(re.escape(item) for item in _FILLERS))
@@ -80,7 +81,7 @@ _LATIN_STOP = {
     "find", "me", "a", "an", "the", "someone", "somebody", "people", "person",
     "looking", "for", "need", "who", "can", "help", "with", "i", "to", "and",
     "or", "of", "is", "are", "any", "anyone", "good", "at", "want", "search",
-    "searching", "recruit", "recruiting", "partner", "teammate",
+    "searching", "recruit", "recruiting", "partner", "teammate", "tiro", "tiros",
 }  # fmt: skip
 # Left over on their own these say nothing about a skill.
 _EMPTY_TERMS = {

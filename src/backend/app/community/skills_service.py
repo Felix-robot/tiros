@@ -859,22 +859,27 @@ def notify_feishu_profile_card_updated(
     lines: list[str] = [f"成员：{name}" + (f"（{headline}）" if headline else "")]
     if tags_str:
         lines.append(f"标签：{tags_str}")
-    if cards.doing.project or cards.doing.role:
+    if cards.doing.summary:
+        lines.append(f"在做：{cards.doing.summary}")
+    elif cards.doing.project or cards.doing.role:
         doing_bits = " · ".join(x for x in (cards.doing.project, cards.doing.role) if x)
         lines.append(f"在做：{doing_bits}")
     if cards.help_wanted.note or cards.help_wanted.options:
         want = cards.help_wanted.note or "、".join(cards.help_wanted.options)
         lines.append(f"在找：{want}")
-    offers: list[str] = []
-    for bucket in (
-        cards.can_offer.projects,
-        cards.can_offer.competitions,
-        cards.can_offer.internships,
-        cards.can_offer.works,
-    ):
-        offers.extend(it.text for it in bucket if it.text)
-    if offers:
-        lines.append(f"可提供：{'；'.join(offers[:2])}")
+    if cards.can_offer.summary:
+        lines.append(f"可提供：{cards.can_offer.summary}")
+    else:
+        offers: list[str] = []
+        for bucket in (
+            cards.can_offer.projects,
+            cards.can_offer.competitions,
+            cards.can_offer.internships,
+            cards.can_offer.works,
+        ):
+            offers.extend(it.text for it in bucket if it.text)
+        if offers:
+            lines.append(f"可提供：{'；'.join(offers[:2])}")
     summary = "\n".join(lines)
 
     communities = {
