@@ -675,6 +675,17 @@ class AgentService:
         except MemoryError as exc:
             raise AgentConflictError(exc.message) from exc
         self.session.refresh(proposal)
+        if approved and proposal.proposal_type == "PROFILE_PATCH":
+            try:
+                from app.community.skills_service import (
+                    notify_feishu_profile_card_updated,
+                )
+
+                notify_feishu_profile_card_updated(
+                    self.session, user_id=user_id, profile=profile
+                )
+            except Exception:
+                pass
         return proposal
 
     def cancel_run(self, *, run_id: uuid.UUID, user_id: uuid.UUID) -> AgentRun:

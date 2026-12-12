@@ -35,22 +35,25 @@ def _user(db: Session) -> User:
     )
 
 
-def test_last_place_is_taken_by_exactly_one(
-    db: Session, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from app.core.config import settings
-
-    monkeypatch.setattr(settings, "INVITE_CODE_MAX_USES", 10)
+def test_last_place_is_taken_by_exactly_one(db: Session) -> None:
     owner = _user(db)
     community = create_community(
         db,
         owner_id=owner.id,
-        data=CommunityCreate(name="Race", slug=f"race-{uuid.uuid4().hex[:12]}"),
+        data=CommunityCreate(
+            name="Race",
+            slug=f"race-{uuid.uuid4().hex[:12]}",
+            max_members=10,
+        ),
     )
+    community.max_members = 10
+    db.add(community)
+    db.commit()
     code = current_invite_code(db, community_id=community.id, viewer_id=owner.id)
     raw_code = code.invite.code
     assert raw_code
-    for _ in range(9):
+    # Owner (1) + 8 members = 9; 4 racers race for the 10th community member slot.
+    for _ in range(8):
         join_with_code(
             db,
             raw_code=raw_code,
@@ -80,15 +83,13 @@ def test_last_place_is_taken_by_exactly_one(
 
     with ThreadPoolExecutor(max_workers=len(racers)) as executor:
         outcomes = sorted(executor.map(attempt, racers))
-    assert outcomes == ["INVITE_UNAVAILABLE"] * 3 + ["JOINED"]
+    assert outcomes == ["COMMUNITY_FULL"] * 3 + ["JOINED"]
     db.expire_all()
     invites = db.exec(
         select(CommunityInvite).where(CommunityInvite.community_id == community.id)
     ).all()
-    statuses = sorted(invite.status for invite in invites)
-    assert statuses == ["ACTIVE", "EXHAUSTED"]
-    exhausted = next(invite for invite in invites if invite.status == "EXHAUSTED")
-    assert exhausted.used_count == 10
+    assert [invite.status for invite in invites] == ["ACTIVE"]
+    assert invites[0].used_count == 9
 
 
 def test_concurrent_first_reads_create_one_code(db: Session) -> None:

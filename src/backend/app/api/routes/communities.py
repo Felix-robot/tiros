@@ -1015,6 +1015,8 @@ def get_invite_code_preview(
         community_description=preview.community.description,
         owner_name=preview.owner_name,
         member_count=preview.member_count,
+        max_members=preview.max_members,
+        is_full=preview.is_full,
         expires_at=preview.invite.expires_at,
         already_member=preview.already_member,
         brief_goal=brief_goal,

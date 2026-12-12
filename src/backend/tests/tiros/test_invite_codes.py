@@ -9,7 +9,11 @@ from fastapi.testclient import TestClient
 from httpx import Response
 from sqlmodel import Session, select
 
-from app.community.invite_codes import CODE_ALPHABET, normalize_code
+from app.community.invite_codes import (
+    CODE_ALPHABET,
+    PERMANENT_INVITE_MAX_USES,
+    normalize_code,
+)
 from app.community.models import (
     Community,
     CommunityInvite,
@@ -72,7 +76,7 @@ def test_code_format_member_view_and_default_room(
     assert set(current["code"]) <= set(CODE_ALPHABET)
     assert not set(current["code"]) & set("01OI")
     assert current["used_count"] == 0
-    assert current["max_uses"] == settings.INVITE_CODE_MAX_USES
+    assert current["max_uses"] == PERMANENT_INVITE_MAX_USES
     assert current["can_revoke"] is True
     assert current["join_url"].endswith(f"/join/{current['code']}")
     # Same code on every read: exactly one current code per community.
@@ -147,32 +151,44 @@ def test_preview_join_success_and_already_member(
     assert code_of(client, owner_headers, community_id)["used_count"] == 1
 
 
-def test_tenth_join_rotates_code_and_old_code_is_unavailable(
-    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+def test_code_is_permanent_across_many_joins_and_gates_only_at_community_cap(
+    client: TestClient, db: Session
 ) -> None:
-    monkeypatch.setattr(settings, "INVITE_CODE_MAX_USES", 10)
     _, owner_headers = authenticated_user(client, db)
     community_id = str(create_community(client, owner_headers)["id"])
     first_code = code_of(client, owner_headers, community_id)["code"]
-    for _ in range(10):
+    for _ in range(12):
         new_member(client, db, first_code)
 
+    # QR code never rotates on use count (12 > legacy 10 limit).
     current = code_of(client, owner_headers, community_id)
-    assert current["code"] != first_code
-    assert current["used_count"] == 0
+    assert current["code"] == first_code
+    assert current["used_count"] == 12
 
-    _, late_headers = authenticated_user(client, db)
-    late = join(client, late_headers, first_code)
-    assert late.status_code == 404
-    assert problem(late) == ("INVITE_UNAVAILABLE", "邀请码不可用")
-    history = client.get(
-        f"{API}/communities/{community_id}/invite-codes", headers=owner_headers
+    # Gate is enforced strictly at the community member limit (owner + 12 = 13).
+    comm = db.get(Community, uuid.UUID(community_id))
+    assert comm is not None
+    comm.max_members = 13
+    db.add(comm)
+    db.commit()
+
+    _, blocked_headers = authenticated_user(client, db)
+    preview = client.get(
+        f"{API}/invite-codes/{first_code}/preview", headers=blocked_headers
     )
-    assert history.status_code == 200
-    statuses = {item["code"]: item["status"] for item in history.json()}
-    assert statuses[first_code] == "EXHAUSTED"
-    assert statuses[current["code"]] == "ACTIVE"
-    assert join(client, late_headers, current["code"]).status_code == 200
+    assert preview.status_code == 200
+    assert preview.json()["is_full"] is True
+    assert preview.json()["max_members"] == 13
+
+    full_resp = join(client, blocked_headers, first_code)
+    assert full_resp.status_code == 409
+    assert problem(full_resp) == ("COMMUNITY_FULL", "该群聊人数已满")
+
+    # Once capacity is raised, the exact same QR code works again without re-issuing.
+    comm.max_members = 20
+    db.add(comm)
+    db.commit()
+    assert join(client, blocked_headers, first_code).status_code == 200
 
 
 def test_revoke_is_admin_only_and_issues_new_code(
@@ -237,31 +253,30 @@ def test_moderator_can_revoke(client: TestClient, db: Session) -> None:
     assert response.status_code == 200
 
 
-def test_expired_code_rotates_lazily(client: TestClient, db: Session) -> None:
+def test_active_code_never_expires_by_time_until_revoked(
+    client: TestClient, db: Session
+) -> None:
     _, owner_headers = authenticated_user(client, db)
     community_id = str(create_community(client, owner_headers)["id"])
     old_code = code_of(client, owner_headers, community_id)["code"]
     invite = db.exec(
         select(CommunityInvite).where(CommunityInvite.code == old_code)
     ).one()
+    # Even a legacy row whose timestamp elapsed stays usable while status == ACTIVE.
     invite.expires_at = utc_now() - timedelta(minutes=1)
     db.add(invite)
     db.commit()
 
     _, joiner_headers = authenticated_user(client, db)
-    expired = join(client, joiner_headers, old_code)
-    assert expired.status_code == 404
-    assert expired.json()["code"] == "INVITE_UNAVAILABLE"
+    joined = join(client, joiner_headers, old_code)
+    assert joined.status_code == 200
     db.expire_all()
     current = code_of(client, owner_headers, community_id)
-    assert current["code"] != old_code
+    assert current["code"] == old_code
     history = client.get(
         f"{API}/communities/{community_id}/invite-codes", headers=owner_headers
     ).json()
-    assert {item["code"]: item["status"] for item in history}[old_code] == "EXPIRED"
-    assert sum(1 for item in history if item["status"] == "ACTIVE") == 1, (
-        "exactly one active code"
-    )
+    assert {item["code"]: item["status"] for item in history}[old_code] == "ACTIVE"
 
 
 def test_banned_user_gets_uniform_error_and_left_user_can_rejoin(

@@ -58,7 +58,7 @@ function Redeem({ cid, onDone }: { cid?: string; onDone: () => void }) {
         ref={ref}
         className="input mono-s"
         value={v}
-        placeholder="输入兑换码"
+        placeholder="输入 6 位兑换码"
         aria-label="兑换码"
         autoComplete="off"
         autoCapitalize="characters"
@@ -332,7 +332,7 @@ function GroupPlanScreen({ cid }: { cid: string }) {
           <span>
             {active
               ? `有效期到 ${fmtDay(active.ends_at)} · 成员 ${d.member_count} / ${d.max_members}`
-              : `成员 ${d.member_count} / ${d.max_members}`}
+              : `成员 ${d.member_count} / ${d.max_members}（${p.free_group_max_members} 人内免费畅用 AI 找人、机器人技能与飞书直连，无需升级）`}
           </span>
         </section>
         {can("member_export") && d.can_manage ? (
@@ -372,7 +372,7 @@ function GroupPlanScreen({ cid }: { cid: string }) {
               }
             />
             <p className="foot">
-              在线支付还在申请中，现在可以用兑换码，或联系我们人工开通。
+              需要超过 {p.free_group_max_members} 人大群时可用 6 位兑换码一键扩容。套餐到期未续费时，群聊与已有成员完全保留、AI 与飞书技能照常使用，仅暂停超额新成员加入及组织扩展工具。
             </p>
           </>
         ) : (

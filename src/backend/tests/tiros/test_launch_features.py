@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
@@ -22,9 +23,11 @@ from tests.community.test_communities import authenticated_user, create_communit
 API = settings.API_V1_STR
 
 
-def test_paid_plan_expands_active_invite_code_in_place(
+def test_permanent_qr_and_6_char_redeem_code_expands_group_capacity(
     client: TestClient, db: Session
 ) -> None:
+    from app.community.models import Community
+
     owner, owner_headers = authenticated_user(client, db)
     community = create_community(client, owner_headers)
     cid = uuid.UUID(str(community["id"]))
@@ -32,26 +35,52 @@ def test_paid_plan_expands_active_invite_code_in_place(
     first = client.get(f"{API}/communities/{cid}/invite-code", headers=owner_headers)
     assert first.status_code == 200
     body = first.json()
-    assert body["max_uses"] == 200
+    assert body["max_uses"] >= 1_000_000
     code = body["code"]
 
-    # Upgrade the community to 赛事版 (3,000 members): existing QR code stays the
-    # same 6-char code and expands its max_uses in place to 3,000.
-    billing_service.grant(
+    # Artificially cap free group at 1 member (already full with owner)
+    comm_row = db.get(Community, cid)
+    assert comm_row is not None
+    comm_row.max_members = 1
+    db.add(comm_row)
+    db.commit()
+
+    _, joiner_headers = authenticated_user(client, db)
+    full = client.post(
+        f"{API}/invite-codes/{code}:join",
+        headers={**joiner_headers, "Idempotency-Key": uuid.uuid4().hex},
+    )
+    assert full.status_code == 409
+    assert full.json()["code"] == "COMMUNITY_FULL"
+
+    # Mint a 6-character EVENT redeem code and redeem it for this community:
+    # the exact same QR code immediately admits new members up to 3,000!
+    (six_code,) = billing_service.generate_codes(
         db,
         plan=P.EVENT,
         days=60,
-        source="admin",
-        community_id=cid,
-        granted_by=owner.id,
+        count=1,
+        created_by=owner.id,
+        custom_codes=["YX3000"],
     )
     db.commit()
+    assert six_code == "YX3000" and len(six_code) == 6
+    redeemed = client.post(
+        f"{API}/billing/redeem",
+        headers=owner_headers,
+        json={"code": "yx3000", "community_id": str(cid)},
+    )
+    assert redeemed.status_code == 200, redeemed.text
 
-    after = client.get(f"{API}/communities/{cid}/invite-code", headers=owner_headers)
-    assert after.status_code == 200
-    after_body = after.json()
-    assert after_body["code"] == code
-    assert after_body["max_uses"] == 3000
+    joined = client.post(
+        f"{API}/invite-codes/{code}:join",
+        headers={**joiner_headers, "Idempotency-Key": uuid.uuid4().hex},
+    )
+    assert joined.status_code == 200
+    preview = client.get(
+        f"{API}/invite-codes/{code}/preview", headers=joiner_headers
+    ).json()
+    assert preview["max_members"] == 3000
 
 
 def test_ai_native_profile_proposal_creates_public_page_and_enables_discovery(
@@ -278,3 +307,124 @@ def test_custom_bot_skills_ssrf_guard_and_scoped_open_api_keys(
     )
     assert challenge.status_code == 200
     assert challenge.json() == {"challenge": "feishu_verify_abc123"}
+
+
+def test_feishu_outbound_quick_connect_and_auto_sync(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from typing import Any as _Any
+
+    from app.community import skills_service
+
+    calls: list[tuple[str, str, dict[str, _Any] | None]] = []
+
+    def fake_safe_http(
+        method: str,
+        url: str,
+        *,
+        headers: dict[str, str] | None = None,
+        json_body: dict[str, _Any] | None = None,
+        timeout: float = 6.0,
+    ) -> tuple[int, _Any]:
+        _ = headers, timeout
+        calls.append((method, url, json_body))
+        if "/fields" in url:
+            return 200, {
+                "code": 0,
+                "data": {"items": [{"field_name": "文本", "type": 1}]},
+            }
+        return 200, {"code": 0, "msg": "ok"}
+
+    monkeypatch.setattr(skills_service, "_safe_http_json", fake_safe_http)
+    monkeypatch.setattr(skills_service, "_validate_external_url", lambda _u: None)
+
+    parsed = skills_service.parse_feishu_bitable_url(
+        "https://team.feishu.cn/base/BascnCoreTeam123?table=tblSupply99&view=vew01"
+    )
+    assert parsed == {
+        "feishu_host": "https://open.feishu.cn",
+        "app_token": "BascnCoreTeam123",
+        "table_id": "tblSupply99",
+    }
+
+    owner, owner_headers = authenticated_user(client, db)
+    community = create_community(client, owner_headers)
+    cid = str(community["id"])
+
+    # 1) One-click Feishu Group Webhook quick-connect sends outbound hello ping
+    hook_res = client.post(
+        f"{API}/communities/{cid}/feishu/webhook",
+        headers=owner_headers,
+        json={
+            "webhook_url": "https://open.feishu.cn/open-apis/bot/v2/hook/testtoken12345",
+            "auto_sync_events": True,
+            "send_test": True,
+        },
+    )
+    assert hook_res.status_code == 200, hook_res.text
+    assert hook_res.json()["tested"] is True
+    assert any("/hook/testtoken12345" in u for _, u, _ in calls)
+
+    # 2) One-click Feishu Bitable quick-connect from full browser URL auto-detects
+    #    column "文本" and installs BOTH @Tiro 登记 and @Tiro 查库
+    bt_res = client.post(
+        f"{API}/communities/{cid}/feishu/bitable",
+        headers=owner_headers,
+        json={
+            "bitable_url": "https://team.feishu.cn/base/BascnCoreTeam123?table=tblSupply99",
+            "personal_base_token": "pt-secret-base-token",
+            "auto_sync_events": True,
+        },
+    )
+    assert bt_res.status_code == 200, bt_res.text
+    bt_body = bt_res.json()
+    assert bt_body["app_token"] == "BascnCoreTeam123"
+    assert bt_body["table_id"] == "tblSupply99"
+    assert bt_body["text_field"] == "文本"
+    assert {s["trigger"] for s in bt_body["skills"]} == {"登记", "查库"}
+
+    # 3) New member joining + approving an AI supply-demand card automatically
+    #    pushes outbound to BOTH Feishu Group Webhook and Feishu Bitable!
+    calls.clear()
+    member, member_headers = authenticated_user(client, db)
+    member.full_name = "核心成员阿泽"
+    db.add(member)
+    db.commit()
+
+    invite_code = client.get(
+        f"{API}/communities/{cid}/invite-code", headers=owner_headers
+    ).json()["code"]
+    joined = client.post(
+        f"{API}/invite-codes/{invite_code}:join",
+        headers={**member_headers, "Idempotency-Key": uuid.uuid4().hex},
+    )
+    assert joined.status_code == 200
+    assert any(
+        "/hook/" in u and "新成员入群" in str(b) for _, u, b in calls
+    ), calls
+
+    calls.clear()
+    prop = MemoryProposal(
+        owner_id=member.id,
+        proposal_type="PROFILE_PATCH",
+        content={
+            "headline": "AI 产品与增长",
+            "tags": ["AI产品", "增长运营"],
+            "cards": {
+                "doing": {"status": "已有项目", "project": "Tiros 社群", "role": "联合发起"},
+                "help_wanted": {"options": ["找合伙人"], "note": "找高校社群主理人"},
+                "can_offer": {"projects": [{"text": "飞书自动化与增长策略"}]},
+            },
+        },
+        confidence=1,
+    )
+    db.add(prop)
+    db.commit()
+    db.refresh(prop)
+    approved = client.post(
+        f"{API}/agent/memory-proposals/{prop.id}:approve",
+        headers=member_headers,
+    )
+    assert approved.status_code == 200
+    assert any("/hook/" in u and "供需名片更新" in str(b) for _, u, b in calls)
+    assert any("/records" in u and "文本" in str(b) for _, u, b in calls)

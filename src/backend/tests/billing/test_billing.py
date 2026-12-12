@@ -58,6 +58,7 @@ def test_redeem_code_once_and_extend(
         == 403
     )
     first, second = codes(client, superuser_token_headers, "plus", count=2)
+    assert len(first) == 6 and len(second) == 6
     r = client.post(f"{API}/redeem", headers=headers, json={"code": first.lower()})
     assert r.status_code == 200, r.text
     assert client.get(f"{API}/me", headers=headers).json()["plan"] == "plus"
@@ -68,6 +69,17 @@ def test_redeem_code_once_and_extend(
     # 第二张接在第一张后面
     assert (
         client.post(f"{API}/redeem", headers=headers, json={"code": second}).status_code
+        == 200
+    )
+    # 自定义 6 位易记兑换码
+    custom_res = client.post(
+        f"{API}/admin/codes",
+        headers=superuser_token_headers,
+        json={"plan": "plus", "days": 30, "custom_codes": ["VIP666"]},
+    )
+    assert custom_res.status_code == 200 and custom_res.json()["codes"] == ["VIP666"]
+    assert (
+        client.post(f"{API}/redeem", headers=other, json={"code": "vip666"}).status_code
         == 200
     )
     rows = db.exec(

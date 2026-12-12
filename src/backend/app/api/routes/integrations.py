@@ -25,10 +25,12 @@ from app.community.skills_service import (
     MAX_SKILLS_PER_COMMUNITY,
     SKILL_PRESETS,
     SkillConfigError,
+    detect_bitable_text_field,
     execute_skill,
     mask_skill_config,
     merge_skill_config,
     normalize_trigger,
+    send_feishu_webhook_text,
 )
 from app.compliance.moderation import check_texts
 from app.content.models import Channel, Post
@@ -84,6 +86,36 @@ class BotSkillTestIn(BaseModel):
 class BotSkillTestOut(BaseModel):
     reply: str
     tokens: int
+
+
+class FeishuWebhookQuickIn(BaseModel):
+    webhook_url: str = Field(min_length=10, max_length=600)
+    secret: str = Field(default="", max_length=200)
+    auto_sync_events: bool = True
+    send_test: bool = True
+
+
+class FeishuWebhookQuickOut(BaseModel):
+    ok: bool
+    tested: bool
+    test_message: str
+    skill: BotSkillPublic
+
+
+class FeishuBitableQuickIn(BaseModel):
+    bitable_url: str = Field(min_length=6, max_length=1000)
+    personal_base_token: str = Field(default="", max_length=300)
+    table_id: str = Field(default="", max_length=120)
+    text_field: str = Field(default="", max_length=120)
+    auto_sync_events: bool = True
+
+
+class FeishuBitableQuickOut(BaseModel):
+    ok: bool
+    app_token: str
+    table_id: str
+    text_field: str
+    skills: list[BotSkillPublic]
 
 
 class ApiKeyCreate(BaseModel):
@@ -332,6 +364,212 @@ def test_community_skill(
         context=[],
     )
     return BotSkillTestOut(reply=reply, tokens=tokens)
+
+
+# ---- 1-Click Outbound Feishu Quick-Connect (Tiros -> Feishu) -----------------
+
+
+@router.post(
+    "/communities/{community_id}/feishu/webhook",
+    response_model=FeishuWebhookQuickOut,
+)
+def quick_connect_feishu_webhook(
+    community_id: uuid.UUID,
+    data: FeishuWebhookQuickIn,
+    session: SessionDep,
+    current_user: CurrentUser,
+) -> FeishuWebhookQuickOut:
+    """One-step outbound Feishu Custom Bot setup: upserts the ``飞书同步`` skill,
+    configures automatic member/card pushes, and optionally sends a live ping."""
+    community = _require_community_admin(session, community_id, current_user.id)
+    existing_all = session.exec(
+        select(CommunityBotSkill).where(CommunityBotSkill.community_id == community_id)
+    ).all()
+    target = next(
+        (
+            s
+            for s in existing_all
+            if s.skill_type == "FEISHU_WEBHOOK" or s.trigger == "飞书同步"
+        ),
+        None,
+    )
+    if target is None and len(existing_all) >= MAX_SKILLS_PER_COMMUNITY:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "SKILL_LIMIT_REACHED",
+                "message": f"每个群最多配置 {MAX_SKILLS_PER_COMMUNITY} 个自定义技能",
+            },
+        )
+    incoming_cfg: dict[str, object] = {
+        "webhook_url": data.webhook_url.strip(),
+        "secret": data.secret.strip(),
+        "title_prefix": "Tiros 社群同步",
+        "auto_sync_events": data.auto_sync_events,
+    }
+    try:
+        cfg = merge_skill_config(
+            "FEISHU_WEBHOOK",
+            incoming_cfg,
+            previous=target.config_json if target else None,
+        )
+    except SkillConfigError as exc:
+        raise HTTPException(
+            status_code=422, detail={"code": "SKILL_INVALID", "message": str(exc)}
+        )
+
+    if target is None:
+        target = CommunityBotSkill(
+            community_id=community_id,
+            name="同步到飞书群",
+            trigger="飞书同步",
+            description="在群里发「@Tiro 飞书同步 内容」或自动将新成员与供需名片推送到飞书群",
+            skill_type="FEISHU_WEBHOOK",
+            config_json=cfg,
+            enabled=True,
+            created_by=current_user.id,
+        )
+    else:
+        target.skill_type = "FEISHU_WEBHOOK"
+        target.config_json = cfg
+        target.enabled = True
+        target.updated_at = utc_now()
+    session.add(target)
+    session.commit()
+    session.refresh(target)
+
+    tested = False
+    test_msg = "已保存飞书群机器人配置"
+    if data.send_test:
+        auto_note = (
+            "（已开启新成员入群与供需名片自动同步）"
+            if data.auto_sync_events
+            else ""
+        )
+        ok, info = send_feishu_webhook_text(
+            cfg,
+            f"✅ Tiros 群「{community.name}」已成功直连本飞书群！{auto_note}\n"
+            f"在 Tiros 群内发送「@Tiro {target.trigger} 内容」即可主动推送到这里。",
+        )
+        tested = ok
+        test_msg = "已连接并成功向飞书群发送测试消息 ✅" if ok else f"配置已保存，但测试推送未通过：{info}"
+
+    return FeishuWebhookQuickOut(
+        ok=True,
+        tested=tested,
+        test_message=test_msg,
+        skill=_to_skill_public(target, is_admin=True),
+    )
+
+
+@router.post(
+    "/communities/{community_id}/feishu/bitable",
+    response_model=FeishuBitableQuickOut,
+)
+def quick_connect_feishu_bitable(
+    community_id: uuid.UUID,
+    data: FeishuBitableQuickIn,
+    session: SessionDep,
+    current_user: CurrentUser,
+) -> FeishuBitableQuickOut:
+    """One-step outbound Feishu Bitable setup: parses a pasted Feishu Base URL,
+    auto-detects the first text column, and provisions BOTH ``@Tiro 登记``
+    (WRITE) and ``@Tiro 查库`` (READ) skills."""
+    _require_community_admin(session, community_id, current_user.id)
+    existing_all = list(
+        session.exec(
+            select(CommunityBotSkill).where(
+                CommunityBotSkill.community_id == community_id
+            )
+        ).all()
+    )
+    write_skill = next((s for s in existing_all if s.trigger == "登记"), None)
+    read_skill = next((s for s in existing_all if s.trigger == "查库"), None)
+    needed_slots = (0 if write_skill else 1) + (0 if read_skill else 1)
+    if len(existing_all) + needed_slots > MAX_SKILLS_PER_COMMUNITY:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "SKILL_LIMIT_REACHED",
+                "message": f"每个群最多配置 {MAX_SKILLS_PER_COMMUNITY} 个自定义技能",
+            },
+        )
+
+    base_incoming: dict[str, object] = {
+        "mode": "WRITE",
+        "bitable_url": data.bitable_url.strip(),
+        "personal_base_token": data.personal_base_token.strip(),
+        "table_id": data.table_id.strip(),
+        "text_field": data.text_field.strip(),
+        "auto_sync_events": data.auto_sync_events,
+    }
+    try:
+        write_cfg = merge_skill_config(
+            "FEISHU_BITABLE",
+            base_incoming,
+            previous=write_skill.config_json if write_skill else None,
+        )
+    except SkillConfigError as exc:
+        raise HTTPException(
+            status_code=422, detail={"code": "SKILL_INVALID", "message": str(exc)}
+        )
+
+    resolved_field = detect_bitable_text_field(
+        write_cfg, preferred=data.text_field.strip()
+    )
+    write_cfg["text_field"] = resolved_field
+    read_cfg = {**write_cfg, "mode": "READ", "auto_sync_events": False}
+
+    if write_skill is None:
+        write_skill = CommunityBotSkill(
+            community_id=community_id,
+            name="登记到飞书多维表格",
+            trigger="登记",
+            description="群成员发「@Tiro 登记 内容」或生成名片时直接写入飞书多维表格",
+            skill_type="FEISHU_BITABLE",
+            config_json=write_cfg,
+            enabled=True,
+            created_by=current_user.id,
+        )
+    else:
+        write_skill.skill_type = "FEISHU_BITABLE"
+        write_skill.config_json = write_cfg
+        write_skill.enabled = True
+        write_skill.updated_at = utc_now()
+    session.add(write_skill)
+
+    if read_skill is None:
+        read_skill = CommunityBotSkill(
+            community_id=community_id,
+            name="查询飞书多维表格",
+            trigger="查库",
+            description="群成员发「@Tiro 查库 关键词」检索飞书多维表格并由 AI 总结回答",
+            skill_type="FEISHU_BITABLE",
+            config_json=read_cfg,
+            enabled=True,
+            created_by=current_user.id,
+        )
+    else:
+        read_skill.skill_type = "FEISHU_BITABLE"
+        read_skill.config_json = read_cfg
+        read_skill.enabled = True
+        read_skill.updated_at = utc_now()
+    session.add(read_skill)
+
+    session.commit()
+    session.refresh(write_skill)
+    session.refresh(read_skill)
+
+    return FeishuBitableQuickOut(
+        ok=True,
+        app_token=str(write_cfg.get("app_token") or ""),
+        table_id=str(write_cfg.get("table_id") or ""),
+        text_field=resolved_field,
+        skills=[
+            _to_skill_public(write_skill, is_admin=True),
+            _to_skill_public(read_skill, is_admin=True),
+        ],
+    )
 
 
 # ---- Scoped Open API Keys ----------------------------------------------------

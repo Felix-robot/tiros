@@ -24,8 +24,6 @@ import {
   isCode,
   joinCodeOfLink,
   K,
-  monthDay,
-  ms,
   msgErr,
   postOfLink,
 } from "./data"
@@ -327,6 +325,11 @@ export function JoinCodeScreen({ r }: { r: Route }) {
     }
   }
   const p = q.data
+  const ext = p as
+    | (typeof p & { max_members?: number | null; is_full?: boolean })
+    | undefined
+  const maxMembers = ext?.max_members ?? null
+  const isFull = Boolean(ext && !ext.already_member && ext.is_full)
   return (
     <>
       <div className="scroll info-scroll">
@@ -364,20 +367,24 @@ export function JoinCodeScreen({ r }: { r: Route }) {
               <p className="sub">
                 {p.already_member
                   ? "你已在该群聊中"
-                  : `群聊 · ${p.member_count} 位成员`}
+                  : isFull
+                    ? `该群聊人数已满（${p.member_count}${maxMembers ? ` / ${maxMembers}` : ""} 人）`
+                    : `群聊 · ${p.member_count}${maxMembers ? ` / ${maxMembers}` : ""} 位成员`}
               </p>
               <div className="p-acts">
                 <button
                   type="button"
                   className="btn primary block"
-                  disabled={busy}
+                  disabled={busy || isFull}
                   onClick={() => void join()}
                 >
                   {p.already_member
                     ? "进入群聊"
-                    : busy
-                      ? "正在加入…"
-                      : "加入群聊"}
+                    : isFull
+                      ? "该群聊人数已满"
+                      : busy
+                        ? "正在加入…"
+                        : "加入群聊"}
                 </button>
               </div>
             </div>
@@ -404,19 +411,16 @@ export function JoinCodeScreen({ r }: { r: Route }) {
                   <span className="tx">
                     <b>成员</b>
                   </span>
-                  <span className="val">{p.member_count} 人</span>
+                  <span className="val">
+                    {p.member_count}
+                    {maxMembers ? ` / ${maxMembers}` : ""} 人
+                  </span>
                 </div>
                 <div className="row">
                   <span className="tx">
                     <b>邀请码</b>
                   </span>
-                  <span className="val mono-s">{code}</span>
-                </div>
-                <div className="row">
-                  <span className="tx">
-                    <b>有效期至</b>
-                  </span>
-                  <span className="val">{monthDay(ms(p.expires_at))}</span>
+                  <span className="val mono-s">{code}（长期有效）</span>
                 </div>
               </div>
               <p className="foot center">

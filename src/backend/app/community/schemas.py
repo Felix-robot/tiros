@@ -278,6 +278,8 @@ class InviteCodePreview(BaseModel):
     community_description: str | None
     owner_name: str | None
     member_count: int
+    max_members: int | None = None
+    is_full: bool = False
     expires_at: datetime
     already_member: bool = False
     # 项目说明 preview (first 200 characters each), null when there is none.

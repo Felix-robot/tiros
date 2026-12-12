@@ -174,27 +174,75 @@ def _hash(code: str) -> str:
     return hashlib.sha256(normalize_code(code).encode()).hexdigest()
 
 
+REDEEM_CODE_LENGTH = 6
+
+
 def generate_codes(
     session: Session,
     *,
     plan: str,
     days: int,
-    count: int,
+    count: int = 1,
     created_by: uuid.UUID,
     batch: str = "",
     valid_days: int | None = 180,
+    custom_codes: list[str] | None = None,
 ) -> list[str]:
     if plan not in P.USER_PLANS + P.COMMUNITY_PLANS:
         raise BillingError("PLAN_UNKNOWN", "没有这个套餐")
-    if not 1 <= count <= 500 or not 1 <= days <= 3660:
-        raise BillingError("CODE_COUNT", "一次最多生成 500 个")
+    if not 1 <= days <= 3660:
+        raise BillingError("PLAN_DAYS", "时长不对")
     expires = utc_now() + timedelta(days=valid_days) if valid_days else None
-    out = []
+    out: list[str] = []
+
+    if custom_codes:
+        if len(custom_codes) > 500:
+            raise BillingError("CODE_COUNT", "一次最多生成 500 个")
+        seen_hashes: set[str] = set()
+        for item in custom_codes:
+            raw = normalize_code(item)
+            if not (4 <= len(raw) <= 24):
+                raise BillingError("CODE_INVALID", "自定义兑换码长度需为 4-24 位字母或数字")
+            digest = _hash(raw)
+            if digest in seen_hashes or session.exec(
+                select(RedeemCode.id).where(RedeemCode.code_hash == digest)
+            ).first():
+                raise BillingError("CODE_EXISTS", f"兑换码「{raw}」已存在", 409)
+            seen_hashes.add(digest)
+            session.add(
+                RedeemCode(
+                    code_hash=digest,
+                    hint=raw[-4:],
+                    plan=plan,
+                    days=days,
+                    batch=batch[:64],
+                    created_by=created_by,
+                    expires_at=expires,
+                )
+            )
+            out.append(raw)
+        session.flush()
+        return out
+
+    if not 1 <= count <= 500:
+        raise BillingError("CODE_COUNT", "一次最多生成 500 个")
+    minted_hashes: set[str] = set()
     for _ in range(count):
-        raw = "".join(secrets.choice(CODE_ALPHABET) for _ in range(12))
+        for _attempt in range(20):
+            raw = "".join(
+                secrets.choice(CODE_ALPHABET) for _ in range(REDEEM_CODE_LENGTH)
+            )
+            digest = _hash(raw)
+            if digest not in minted_hashes and not session.exec(
+                select(RedeemCode.id).where(RedeemCode.code_hash == digest)
+            ).first():
+                minted_hashes.add(digest)
+                break
+        else:
+            raise RuntimeError("Could not allocate unique 6-char redeem code")
         session.add(
             RedeemCode(
-                code_hash=_hash(raw),
+                code_hash=digest,
                 hint=raw[-4:],
                 plan=plan,
                 days=days,
@@ -203,7 +251,7 @@ def generate_codes(
                 expires_at=expires,
             )
         )
-        out.append(f"{raw[:4]}-{raw[4:8]}-{raw[8:]}")
+        out.append(raw)
     session.flush()
     return out
 

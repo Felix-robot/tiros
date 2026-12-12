@@ -115,6 +115,7 @@ export function BotSkillsScreen({ r }: { r: Route }) {
   const qc = useQueryClient()
   const q = useBotSkills(cid)
   const [editing, setEditing] = useState<Partial<BotSkill> | null>(null)
+  const [quickMode, setQuickMode] = useState<"webhook" | "bitable" | null>(null)
   const [busy, setBusy] = useState(false)
 
   if (q.isError)
@@ -134,6 +135,36 @@ export function BotSkillsScreen({ r }: { r: Route }) {
 
   const { can_manage: canManage, items, presets } = q.data
   const refresh = () => qc.invalidateQueries({ queryKey: skKey(cid) })
+
+  if (quickMode === "webhook") {
+    const existingHook = items.find((s) => s.skill_type === "FEISHU_WEBHOOK")
+    return (
+      <FeishuWebhookQuickModal
+        cid={cid}
+        existing={existingHook}
+        onCancel={() => setQuickMode(null)}
+        onSaved={() => {
+          setQuickMode(null)
+          void refresh()
+        }}
+      />
+    )
+  }
+
+  if (quickMode === "bitable") {
+    const existingTable = items.find((s) => s.skill_type === "FEISHU_BITABLE")
+    return (
+      <FeishuBitableQuickModal
+        cid={cid}
+        existing={existingTable}
+        onCancel={() => setQuickMode(null)}
+        onSaved={() => {
+          setQuickMode(null)
+          void refresh()
+        }}
+      />
+    )
+  }
 
   if (editing) {
     return (
@@ -235,9 +266,37 @@ export function BotSkillsScreen({ r }: { r: Route }) {
       />
       <div className="scroll set-scroll">
         <p className="foot" style={{ marginTop: 8 }}>
-          在群聊里发送 <b>@Tiro 触发词 内容</b> 即可调用技能（支持自定义 AI
-          工作流、飞书群 Webhook 推送、飞书多维表格读写及外部数据库/API 接口）。
+          <b>零门槛飞书联动（由 Tiros 主动调用飞书）：</b>免费群即可使用全部技能，无需建飞书企业应用、无需配回调。在群里发{" "}
+          <b>@Tiro 触发词 内容</b> 即可调用，也可开启新成员与供需名片自动同步到飞书。
         </p>
+
+        {canManage ? (
+          <>
+            <div className="cap">飞书 30 秒极速直连（本群核心推荐）</div>
+            <div className="glist">
+              <NRow
+                t="① 连接飞书群机器人（只需 1 个 Webhook）"
+                sub="在飞书群添加自定义机器人复制链接即可，支持自动推送新成员与供需名片"
+                val={
+                  items.some((s) => s.skill_type === "FEISHU_WEBHOOK" && s.enabled)
+                    ? "已连接 · 修改"
+                    : "一键连接"
+                }
+                onClick={() => setQuickMode("webhook")}
+              />
+              <NRow
+                t="② 连接飞书多维表格（粘贴表格网址 + 授权码）"
+                sub="自动解析网址与第一列文本列，同时开通「@Tiro 登记」和「@Tiro 查库」"
+                val={
+                  items.some((s) => s.skill_type === "FEISHU_BITABLE" && s.enabled)
+                    ? "已连接 · 修改"
+                    : "一键连接"
+                }
+                onClick={() => setQuickMode("bitable")}
+              />
+            </div>
+          </>
+        ) : null}
 
         <div className="cap">本群已安装的技能（{items.length}）</div>
         {items.length ? (
@@ -315,6 +374,246 @@ export function BotSkillsScreen({ r }: { r: Route }) {
   )
 }
 
+function FeishuWebhookQuickModal({
+  cid,
+  existing,
+  onCancel,
+  onSaved,
+}: {
+  cid: string
+  existing?: BotSkill
+  onCancel: () => void
+  onSaved: () => void
+}) {
+  const prev = existing?.config_json ?? {}
+  const [url, setUrl] = useState(
+    typeof prev.webhook_url === "string" ? prev.webhook_url : "",
+  )
+  const [secret, setSecret] = useState(
+    typeof prev.secret === "string" ? prev.secret : "",
+  )
+  const [autoSync, setAutoSync] = useState(
+    typeof prev.auto_sync_events === "boolean" ? prev.auto_sync_events : true,
+  )
+  const [sendTest, setSendTest] = useState(true)
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    if (busy || !url.trim()) return
+    setBusy(true)
+    try {
+      const res = await apiJson<{
+        ok: boolean
+        tested: boolean
+        test_message: string
+      }>(`/communities/${cid}/feishu/webhook`, {
+        method: "POST",
+        body: JSON.stringify({
+          webhook_url: url.trim(),
+          secret: secret.trim(),
+          auto_sync_events: autoSync,
+          send_test: sendTest,
+        }),
+      })
+      toast(res.test_message, res.tested || !sendTest ? "check" : undefined)
+      onSaved()
+    } catch (e) {
+      toast((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <NavBar
+        t="连接飞书群机器人"
+        right={
+          <button
+            type="button"
+            className="link"
+            disabled={busy || !url.trim()}
+            onClick={() => void submit()}
+          >
+            {busy ? "连接中…" : "连接"}
+          </button>
+        }
+      />
+      <div className="scroll set-scroll">
+        <p className="foot" style={{ marginTop: 8 }}>
+          操作步骤：打开你们的飞书群 → 右上角 <b>设置 ···</b> → <b>群机器人</b> →{" "}
+          <b>添加机器人 → 自定义机器人</b> → 复制 Webhook 地址粘贴到下方即可（由
+          Tiros 主动推送，零回调配置）。
+        </p>
+        <div className="glist">
+          <Field
+            label="飞书群自定义机器人 Webhook 地址"
+            value={url}
+            onChange={setUrl}
+            placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..."
+          />
+          <Field
+            label="签名校验密钥 Secret（没勾签名校验可留空）"
+            value={secret}
+            onChange={setSecret}
+            placeholder="选填"
+          />
+          <TRow
+            t="自动同步新成员与供需名片到飞书群"
+            sub="有人扫码进群或用 AI 生成供需名片时，自动发一条消息到飞书群"
+            on={autoSync}
+            onChange={setAutoSync}
+          />
+          <TRow
+            t="保存后立即向飞书群发一条测试打招呼"
+            on={sendTest}
+            onChange={setSendTest}
+          />
+        </div>
+        <div className="row2" style={{ padding: "12px 16px 24px" }}>
+          <button type="button" className="btn gray block" onClick={onCancel}>
+            返回
+          </button>
+          <button
+            type="button"
+            className="btn primary block"
+            disabled={busy || !url.trim()}
+            onClick={() => void submit()}
+          >
+            {busy ? "正在连接…" : "一键连接飞书群"}
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+function FeishuBitableQuickModal({
+  cid,
+  existing,
+  onCancel,
+  onSaved,
+}: {
+  cid: string
+  existing?: BotSkill
+  onCancel: () => void
+  onSaved: () => void
+}) {
+  const prev = existing?.config_json ?? {}
+  const [bitableUrl, setBitableUrl] = useState(
+    typeof prev.bitable_url === "string" && prev.bitable_url
+      ? prev.bitable_url
+      : typeof prev.app_token === "string"
+        ? prev.app_token
+        : "",
+  )
+  const [pbt, setPbt] = useState(
+    typeof prev.personal_base_token === "string" ? prev.personal_base_token : "",
+  )
+  const [textField, setTextField] = useState(
+    typeof prev.text_field === "string" ? prev.text_field : "",
+  )
+  const [autoSync, setAutoSync] = useState(
+    typeof prev.auto_sync_events === "boolean" ? prev.auto_sync_events : true,
+  )
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    if (busy || !bitableUrl.trim() || !pbt.trim()) return
+    setBusy(true)
+    try {
+      const res = await apiJson<{
+        ok: boolean
+        app_token: string
+        table_id: string
+        text_field: string
+      }>(`/communities/${cid}/feishu/bitable`, {
+        method: "POST",
+        body: JSON.stringify({
+          bitable_url: bitableUrl.trim(),
+          personal_base_token: pbt.trim(),
+          text_field: textField.trim(),
+          auto_sync_events: autoSync,
+        }),
+      })
+      toast(
+        `已连接多维表格（写入列：${res.text_field}），@Tiro 登记 与 @Tiro 查库 已就绪`,
+        "check",
+      )
+      onSaved()
+    } catch (e) {
+      toast((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <NavBar
+        t="连接飞书多维表格"
+        right={
+          <button
+            type="button"
+            className="link"
+            disabled={busy || !bitableUrl.trim() || !pbt.trim()}
+            onClick={() => void submit()}
+          >
+            {busy ? "连接中…" : "连接"}
+          </button>
+        }
+      />
+      <div className="scroll set-scroll">
+        <p className="foot" style={{ marginTop: 8 }}>
+          操作步骤：打开你的飞书多维表格 → ① 直接复制浏览器地址栏网址（含{" "}
+          <b>/base/...</b>）；② 点多维表格右上角 <b>··· → 更多 → 授权码</b>{" "}
+          生成一条授权码（Personal Base Token）粘贴到下方。系统会自动识别表 ID
+          与第一列文本列，并同时开通 <b>@Tiro 登记</b> 和 <b>@Tiro 查库</b>！
+        </p>
+        <div className="glist">
+          <Field
+            label="① 飞书多维表格网址（直接粘贴浏览器链接）"
+            value={bitableUrl}
+            onChange={setBitableUrl}
+            placeholder="https://xxx.feishu.cn/base/Bascn...?table=tbl..."
+          />
+          <Field
+            label="② 多维表格授权码（Personal Base Token）"
+            value={pbt}
+            onChange={setPbt}
+            placeholder="pt-...（多维表格右上角 ··· → 更多 → 授权码）"
+          />
+          <Field
+            label="指定写入列名（选填，留空自动识别表格第一列文本列）"
+            value={textField}
+            onChange={setTextField}
+            placeholder="留空即可自动匹配，如：文本 / 内容"
+          />
+          <TRow
+            t="成员生成供需名片时自动写入多维表格"
+            sub="开启后，群成员用 AI 生成/更新名片会自动往表格记一行"
+            on={autoSync}
+            onChange={setAutoSync}
+          />
+        </div>
+        <div className="row2" style={{ padding: "12px 16px 24px" }}>
+          <button type="button" className="btn gray block" onClick={onCancel}>
+            返回
+          </button>
+          <button
+            type="button"
+            className="btn primary block"
+            disabled={busy || !bitableUrl.trim() || !pbt.trim()}
+            onClick={() => void submit()}
+          >
+            {busy ? "正在开通…" : "一键开通登记与查库"}
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
+
 function SkillEditor({
   cid,
   initial,
@@ -339,6 +638,9 @@ function SkillEditor({
     }
     return out
   })
+  const [autoSync, setAutoSync] = useState<boolean>(() =>
+    Boolean((initial.config_json ?? {}).auto_sync_events),
+  )
   const [busy, setBusy] = useState(false)
   const setC = (k: string) => (v: string) => setCfg((prev) => ({ ...prev, [k]: v }))
 
@@ -346,12 +648,16 @@ function SkillEditor({
     if (busy || !name.trim() || !trigger.trim()) return
     setBusy(true)
     try {
+      const payloadCfg: Record<string, unknown> = { ...cfg }
+      if (kind === "FEISHU_WEBHOOK" || kind === "FEISHU_BITABLE") {
+        payloadCfg.auto_sync_events = autoSync
+      }
       const body = {
         name: name.trim(),
         trigger: trigger.trim(),
         description: desc.trim(),
         skill_type: kind,
-        config_json: cfg,
+        config_json: payloadCfg,
         enabled: initial.enabled ?? true,
       }
       if (initial.id) {
@@ -460,6 +766,11 @@ function SkillEditor({
                 onChange={setC("title_prefix")}
                 max={30}
               />
+              <TRow
+                t="自动同步新成员与供需名片到飞书群"
+                on={autoSync}
+                onChange={setAutoSync}
+              />
             </>
           ) : null}
 
@@ -472,13 +783,19 @@ function SkillEditor({
                 placeholder="WRITE 或 READ"
               />
               <Field
-                label="多维表格 App Token"
+                label="飞书多维表格网址（粘贴含 /base/ 的链接可免填下方两个 ID）"
+                value={cfg.bitable_url ?? ""}
+                onChange={setC("bitable_url")}
+                placeholder="https://xxx.feishu.cn/base/Bascn...?table=tbl..."
+              />
+              <Field
+                label="多维表格 App Token（粘贴上方网址可留空）"
                 value={cfg.app_token ?? ""}
                 onChange={setC("app_token")}
                 placeholder="多维表格链接 /base/ 后面的那串字符"
               />
               <Field
-                label="数据表 Table ID"
+                label="数据表 Table ID（网址含 ?table=tbl... 可留空）"
                 value={cfg.table_id ?? ""}
                 onChange={setC("table_id")}
                 placeholder="tbl 开头的表 ID"
@@ -487,13 +804,13 @@ function SkillEditor({
                 label="写入的目标文本列名"
                 value={cfg.text_field ?? "内容"}
                 onChange={setC("text_field")}
-                placeholder="默认：内容"
+                placeholder="默认自动匹配第一列文本列"
               />
               <Field
                 label="多维表格授权码 Personal Base Token（或填下方飞书自建应用）"
                 value={cfg.personal_base_token ?? ""}
                 onChange={setC("personal_base_token")}
-                placeholder="在多维表格右上角插件/授权码获取"
+                placeholder="在多维表格右上角 ··· → 更多 → 授权码获取"
               />
               <Field
                 label="飞书应用 App ID（选填）"
@@ -507,6 +824,13 @@ function SkillEditor({
                 onChange={setC("app_secret")}
                 placeholder="自建应用密钥"
               />
+              {(cfg.mode ?? "WRITE").toUpperCase() === "WRITE" ? (
+                <TRow
+                  t="成员生成供需名片时自动写入多维表格"
+                  on={autoSync}
+                  onChange={setAutoSync}
+                />
+              ) : null}
             </>
           ) : null}
 

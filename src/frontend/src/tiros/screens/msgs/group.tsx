@@ -1092,8 +1092,7 @@ function History({ cid }: { cid: string }) {
           <span className="tx">
             <b className="mono-s">{c.code}</b>
             <small>
-              {monthDay(ms(c.created_at))} 生成 · 已使用 {c.used_count}/
-              {c.max_uses} 次
+              {monthDay(ms(c.created_at))} 生成 · 累计扫码入群 {c.used_count} 人
             </small>
           </span>
           <span className="val">{CODE_STATUS[c.status] ?? "不可用"}</span>
@@ -1107,6 +1106,8 @@ export function InviteScreen({ r }: { r: Route }) {
   const cid = String(r.id ?? "")
   const qc = useQueryClient()
   const g = useGroup(cid).data
+  const plan = useGroupPlan(cid).data
+  const maxMembers = plan?.max_members ?? 200
   const q = useQuery({
     queryKey: K.invite(cid),
     staleTime: 0,
@@ -1206,7 +1207,9 @@ export function InviteScreen({ r }: { r: Route }) {
                 <Av name={title} id={cid} cls="lg" />
                 <span>
                   <b>{title}</b>
-                  <small>群聊 · {g?.member_count ?? 0} 位成员</small>
+                  <small>
+                    群聊 · {g?.member_count ?? 0} / {maxMembers} 位成员
+                  </small>
                 </span>
               </div>
               <div className="qr-box">
@@ -1247,8 +1250,7 @@ export function InviteScreen({ r }: { r: Route }) {
                   <small
                     style={{ fontSize: "var(--t-cap)", color: "var(--sub)" }}
                   >
-                    已使用 {inv.used_count}/{inv.max_uses} 次 ·{" "}
-                    {monthDay(ms(inv.expires_at))}前有效
+                    长期有效 · 已入群 {inv.used_count} 人（群满 {maxMembers} 人自动截止）
                   </small>
                 </span>
                 <button

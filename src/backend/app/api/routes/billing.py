@@ -366,9 +366,10 @@ class GrantIn(BaseModel):
 class CodesIn(BaseModel):
     plan: str
     days: int = Field(ge=1, le=3660)
-    count: int = Field(ge=1, le=500)
+    count: int = Field(default=1, ge=1, le=500)
     batch: str = Field(default="", max_length=64)
     valid_days: int | None = Field(default=180, ge=1, le=3660)
+    custom_codes: list[str] | None = None
 
 
 class CodesOut(BaseModel):
@@ -448,6 +449,7 @@ def admin_codes(data: CodesIn, session: SessionDep, current_user: CurrentUser) -
             created_by=current_user.id,
             batch=data.batch,
             valid_days=data.valid_days,
+            custom_codes=data.custom_codes,
         )
     except S.BillingError as error:
         session.rollback()

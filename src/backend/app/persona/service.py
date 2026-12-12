@@ -94,6 +94,14 @@ def update_cards(
     _bump(session, profile, "profile.cards.updated")
     session.commit()
     session.refresh(profile)
+    try:
+        from app.community.skills_service import notify_feishu_profile_card_updated
+
+        notify_feishu_profile_card_updated(
+            session, user_id=owner_id, profile=profile
+        )
+    except Exception:
+        pass
     return profile
 
 

@@ -105,13 +105,12 @@ export function OpenApiScreen() {
     ])
 
   const origin = typeof location !== "undefined" ? location.origin : "https://tiro.tryalook.cn"
-  const feishuEventUrl = `${origin}/api/v1/open/feishu/events`
   const supplyEndpoint = `${origin}/api/v1/open/communities/{群ID}/supply-demand`
 
   return (
     <>
       <NavBar
-        t="开放 API 与飞书接入"
+        t="开放 API 与数据导出"
         right={
           <button
             type="button"
@@ -123,13 +122,20 @@ export function OpenApiScreen() {
         }
       />
       <div className="scroll set-scroll">
+        <p className="foot" style={{ marginTop: 8 }}>
+          <b>飞书直连推荐走零配置模式：</b>想要连接飞书群或飞书多维表格，请直接进入
+          <b>「群聊 → 管理 → 机器人技能与飞书」</b>粘贴链接一键直连（由 Tiros
+          主动调用飞书，无需建企业应用、无需配回调也无需本页密钥）。本页 API Key
+          仅供外部脚本、Dify、n8n 或数据库主动拉取 Tiros 数据使用。
+        </p>
+
         {newKey ? (
           <>
             <div className="cap">新生成的密钥（仅显示这一次，请立即保存）</div>
             <div className="glist">
               <NRow
                 t={newKey}
-                sub="放在请求头 X-API-Key 或 Authorization: Bearer 中即可调用平台全部接口"
+                sub="放在请求头 X-API-Key 或 Authorization: Bearer 中即可调用平台数据接口"
                 val="复制"
                 onClick={() => copy(newKey, "API Key 已复制")}
               />
@@ -156,18 +162,12 @@ export function OpenApiScreen() {
           </div>
         ) : (
           <Blank title="还没有 API Key">
-            点右上角「新建密钥」生成 tiros_sk_ 密钥，即可在飞书多维表格自动化、Coze、Dify、n8n 或自建数据库中读写 Tiros 数据。
+            如需从外部脚本、Coze、Dify、n8n 或自建数据库拉取本平台供需数据，点右上角「新建密钥」生成 tiros_sk_ 密钥。
           </Blank>
         )}
 
-        <div className="cap">飞书与外部数据接口地址（点击复制）</div>
+        <div className="cap">外部数据库 / 脚本拉取接口（点击复制）</div>
         <div className="glist">
-          <NRow
-            t="飞书开放平台事件订阅回调 URL"
-            sub={feishuEventUrl}
-            val="复制"
-            onClick={() => copy(feishuEventUrl, "飞书事件回调地址已复制")}
-          />
           <NRow
             t="社群成员名片与帖子供需 JSON 导出接口"
             sub={supplyEndpoint}
@@ -175,9 +175,6 @@ export function OpenApiScreen() {
             onClick={() => copy(supplyEndpoint, "供需数据接口模板已复制")}
           />
         </div>
-        <p className="foot">
-          提示：想要让群里的 @Tiro 直接把群消息写入飞书多维表格或推送到飞书群，可直接在「群聊 → 管理 → 机器人技能与飞书联动」里一键选用模板。
-        </p>
       </div>
     </>
   )
