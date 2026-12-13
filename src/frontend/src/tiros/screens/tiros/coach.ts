@@ -11,7 +11,7 @@ import type { PublicProfileView } from "@/client"
 import { authFetch } from "../../api/base"
 import { layerKind } from "../../core/layers"
 import { reduce, scaleF, sleep } from "../../core/motion"
-import type { Nav } from "../../core/nav"
+import type { Nav, Route } from "../../core/nav"
 
 interface Step {
   t: string
@@ -106,6 +106,19 @@ class CoachCtl {
   hold(ms: number) {
     this.holdUntil = performance.now() + ms
   }
+  /* where to go when the guide ends (the group a new account just joined); also used if the guide can't start */
+  private after: Route | null = null
+  afterGuide(nav: Nav, r: Route) {
+    this.nav = nav
+    this.after = r
+    /* the guide never started (profile still loading, page covered): open the group anyway */
+    window.setTimeout(() => this.st === "idle" && this.leave(), 7000)
+  }
+  private leave() {
+    const r = this.after
+    this.after = null
+    if (r) void this.nav?.push(r)
+  }
   i = 0
   el: HTMLDivElement | null = null
   hole!: HTMLDivElement
@@ -196,6 +209,7 @@ class CoachCtl {
       if (this.ready()) return void requestAnimationFrame(() => this.open())
       if (performance.now() - t0 > 4000) {
         this.st = "idle"
+        this.leave()
         return
       }
       window.setTimeout(wait, 150)
@@ -514,7 +528,10 @@ class CoachCtl {
     this.el?.remove()
     this.el = null
     this.st = "idle"
-    if (toProfile) void this.nav?.push({ n: "editme" })
+    if (toProfile) {
+      this.after = null
+      void this.nav?.push({ n: "editme" })
+    } else this.leave()
   }
 }
 

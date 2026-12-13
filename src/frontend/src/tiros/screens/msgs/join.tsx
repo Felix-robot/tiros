@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useEffect, useRef, useState } from "react"
 import { CommunitiesService } from "@/client"
+import { useMe } from "../../api/me"
 import { Ico } from "../../core/icons"
 import { Av, Blank, Loading, NavBar } from "../../core/kit"
 import {
@@ -15,6 +16,7 @@ import {
 } from "../../core/layers"
 import { type Nav, type Route, useNav } from "../../core/nav"
 import { clientId } from "../../core/util"
+import { Coach, guideDone } from "../tiros/coach"
 import { BriefPreview } from "./brief"
 import {
   CODE_CHARS,
@@ -275,6 +277,7 @@ export function JoinCodeScreen({ r }: { r: Route }) {
   const code = codeFrom(raw) ?? raw.toUpperCase()
   const nav = useNav()
   const qc = useQueryClient()
+  const me = useMe()
   const [busy, setBusy] = useState(false)
   const q = useQuery({
     queryKey: ["tiros", "msgs", "code-preview", code],
@@ -305,7 +308,7 @@ export function JoinCodeScreen({ r }: { r: Route }) {
       ).data
       sessionStorage.removeItem(attemptKey(code))
       void qc.invalidateQueries({ queryKey: K.groups })
-      nav.replace({
+      const room: Route = {
         n: "chat",
         id: res.room_id,
         p: {
@@ -315,7 +318,17 @@ export function JoinCodeScreen({ r }: { r: Route }) {
             ? { joinMsg: res.message, joinAt: Date.now() }
             : {}),
         },
-      })
+      }
+      /* a new account that just scanned a group QR: the first-run guide right away, then the group */
+      const firstRun =
+        res.status === "JOINED" &&
+        !!me.id &&
+        !guideDone(me.id) &&
+        qc.getQueryData(["guide-done", me.id]) === false
+      if (firstRun) {
+        Coach.afterGuide(nav, room)
+        nav.switchTab("tiros")
+      } else nav.replace(room)
       if (res.status === "JOINED")
         toast(`已加入「${res.community_name}」`, "check")
     } catch (e) {
